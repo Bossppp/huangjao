@@ -1,0 +1,105 @@
+import { z } from "zod";
+import { assessmentConfig } from "@/lib/assessment/config";
+import { ageFrom, formatTransactionDate } from "@/lib/format-date";
+import type { AssessmentAnswer, SessionUser } from "../types";
+
+const SYMPTOM_FIELDS = ["q01", "q02", "q03", "q04", "q05", "q06"] as const;
+
+// =============================================================
+// Payload schema
+// =============================================================
+
+const transactionPayloadSchema = z.object({
+  transaction_id: z.string(),
+  name_surname: z.string(),
+  gender: z.string(),
+  age: z.string(),
+  q01: z.string(),
+  q02: z.string(),
+  q03: z.string(),
+  q04: z.string(),
+  q05: z.string(),
+  q06: z.string(),
+  total_score: z.string(),
+  completed_date: z.string(),
+});
+
+export const transactionEnvelopeSchema = z.object({
+  event: z.literal("huangjao_transaction"),
+  payload: transactionPayloadSchema,
+});
+
+export type TransactionEnvelope = z.infer<typeof transactionEnvelopeSchema>;
+
+export type TransactionResponse = {
+  success: boolean;
+  data: { accepted: boolean; dryRun: boolean; event: string; timestamp: string };
+  requestId: string;
+};
+
+// =============================================================
+// Field builders
+// =============================================================
+
+const GENDER_LABELS: Record<string, string> = {
+  male: "ชาย",
+  female: "หญิง",
+  other: "อื่นๆ",
+};
+
+function scoreFor(questionId: string, answers: AssessmentAnswer[]): number {
+  const question = assessmentConfig.questions.find((q) => q.id === questionId);
+  const answer = answers.find((a) => a.questionId === questionId);
+  if (!question || !answer) return 0;
+
+  return answer.optionIds.reduce((sum, optionId) => {
+    const option = question.options.find((o) => o.id === optionId);
+    return sum + (option?.score ?? 0);
+  }, 0);
+}
+
+// =============================================================
+// Builder
+// =============================================================
+
+export type BuildTransactionInput = {
+  user: Pick<SessionUser, "firstName" | "lastName"> & {
+    gender?: string | null;
+    dateOfBirth?: Date | string | null;
+  };
+  answers: AssessmentAnswer[];
+  completedAt?: Date;
+  transactionId?: string;
+};
+
+export function buildTransactionEnvelope({
+  user,
+  answers,
+  completedAt = new Date(),
+  transactionId = crypto.randomUUID(),
+}: BuildTransactionInput): TransactionEnvelope {
+  const scores = SYMPTOM_FIELDS.map((field) => ({
+    field,
+    score: scoreFor(field, answers),
+  }));
+
+  const totalScore = scores.reduce((sum, s) => sum + s.score, 0);
+
+  const age = ageFrom(user.dateOfBirth);
+
+  const envelope: TransactionEnvelope = {
+    event: "huangjao_transaction",
+    payload: {
+      transaction_id: transactionId,
+      name_surname: `${user.firstName} ${user.lastName}`.trim(),
+      gender: user.gender ? (GENDER_LABELS[user.gender] ?? user.gender) : "",
+      age: age === null ? "" : String(age),
+      ...Object.fromEntries(scores.map((s) => [s.field, String(s.score)])),
+      total_score: String(totalScore),
+      completed_date: formatTransactionDate(completedAt),
+    } as TransactionEnvelope["payload"],
+  };
+
+  // Fail loudly here rather than eating a 422 from the server.
+  return transactionEnvelopeSchema.parse(envelope);
+}

@@ -1,0 +1,497 @@
+{
+  "common": {
+    "appName": "Huangjao",
+    "save": "Save",
+    "next": "Next",
+    "back": "Back",
+    "logout": "Log out",
+    "loading": "Loading...",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "featureUnavailable": "This feature isn't available yet",
+    "error": "Something went wrong. Please try again."
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back!",
+      "subtitle": "Log in to continue",
+      "email": "Email",
+      "emailPlaceholder": "example@gmail.com",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Log in",
+      "submitting": "Logging in...",
+      "noAccount": "Don't have an account?",
+      "register": "Register",
+      "success": "Logged in successfully",
+      "actorUser": "User",
+      "actorDoctor": "Doctor",
+      "titleDoctor": "Sign in for doctors",
+      "forgotPassword": "Forgot password?",
+      "doctorAccountNotice": "Doctor accounts are issued by the hospital. If you can't sign in, please contact your administrator.",
+      "comingSoon": "This feature isn't available yet",
+      "identifier": "Phone or email",
+      "identifierPlaceholder": "08xxxxxxxx or example@gmail.com",
+      "methodPassword": "Password",
+      "methodPin": "PIN",
+      "pinLabel": "6-digit PIN",
+      "pinPlaceholder": "Enter your PIN"
+    },
+    "register": {
+      "title": "Register",
+      "prefix": "Title",
+      "prefixPlaceholder": "Select title",
+      "prefixOptions": {
+        "mr": "Mr.",
+        "ms": "Ms.",
+        "mrs": "Mrs.",
+        "master": "Master",
+        "miss": "Miss"
+      },
+      "firstName": "First name",
+      "firstNamePlaceholder": "Enter your first name",
+      "lastName": "Last name",
+      "lastNamePlaceholder": "Enter your last name",
+      "email": "Email",
+      "emailPlaceholder": "example@gmail.com",
+      "password": "Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "phone": "Phone number",
+      "phonePlaceholder": "081-234-5678",
+      "idCard": "National ID (optional)",
+      "idCardPlaceholder": "1-2345-67890-12-3",
+      "address": "Address (optional)",
+      "addressPlaceholder": "Your address",
+      "submit": "Create account",
+      "submitting": "Creating account...",
+      "haveAccount": "Already have an account?",
+      "login": "Log in",
+      "success": "Account created",
+      "otp": {
+        "title": "Verify your phone",
+        "subtitle": "Enter the 6-digit code sent to {phone}",
+        "sending": "Sending code...",
+        "verify": "Verify",
+        "verifying": "Verifying...",
+        "resend": "Resend code",
+        "back": "Back",
+        "demoHint": "OTP (demo): {code}",
+        "sendFailed": "Couldn't send the code. Please try again."
+      },
+      "pin": {
+        "title": "Set your PIN",
+        "subtitle": "Create a 6-digit PIN for quick sign-in.",
+        "confirmTitle": "Confirm your PIN",
+        "confirmSubtitle": "Enter your PIN again to confirm.",
+        "back": "Back"
+      },
+      "gender": "Gender",
+      "genderPlaceholder": "Select gender",
+      "genderOptions": {
+        "male": "Male",
+        "female": "Female",
+        "other": "Other"
+      },
+      "dateOfBirth": "Date of birth"
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "tips": "Tips",
+    "chatbot": "AI Chatbot",
+    "tracking": "Tracking",
+    "profile": "Profile"
+  },
+  "tips": {
+    "title": "Health Tips",
+    "categories": {
+      "understanding": {
+        "title": "Understanding TB",
+        "subtitle": "Learn about tuberculosis and how it spreads",
+        "body": [
+          {
+            "text": "Tuberculosis (TB): Know It, Prevent It\nWhat is TB?\nTB is a bacterial infectious disease spread through the air via coughing, sneezing, or speaking of an infected person. It is most commonly found in the lungs but can affect other parts of the body as well."
+          },
+          {
+            "text": "How does TB spread?\nTB bacteria spread through tiny droplets in the air from the coughing or sneezing of an infected person.\nIt does not spread through sharing a glass or drinking from the same cup."
+          },
+          {
+            "text": "Treatment\nTB is curable if medication is taken continuously as prescribed for 6–9 months, and patients should not stop taking medication on their own, as it can lead to drug resistance and make treatment more difficult."
+          },
+          {
+            "text": "If you have a cough lasting more than 2 weeks or suspect you may have TB, see a doctor promptly for examination and treatment."
+          }
+        ]
+      },
+      "nutrition": {
+        "title": "Nutrition for Recovery",
+        "subtitle": "Eat well to strengthen your immune system.",
+        "body": [
+          {
+            "text": "Nutrition for Tuberculosis (TB) Patients"
+          },
+          {
+            "heading": "What to eat:",
+            "tone": "good",
+            "text": "All 5 food groups, focusing on protein eggs, fish, milk, and lean meats\nVegetables and fruits high in vitamins\nSoft, easy-to-digest foods if feeling fatigued or having no appetite\nDrink plenty of water\nSplit into small, frequent meals if unable to eat much at once"
+          },
+          {
+            "heading": "What to avoid:",
+            "tone": "avoid",
+            "text": "Alcoholic beverages\nSmoking"
+          },
+          {
+            "text": "Take medication as prescribed by your doctor consistently, alongside good nutrition, to help speed up recovery."
+          }
+        ]
+      },
+      "exercise": {
+        "title": "Exercise & Rest",
+        "subtitle": "Balance activity and rest for faster recovery.",
+        "body": [
+          {
+            "heading": "Recommended",
+            "tone": "good",
+            "text": "Get enough sleep and rest. Do light exercise based on your physical condition. Once your symptoms improve, exercise regularly to strengthen your body."
+          },
+          {
+            "text": "Getting sufficient rest combined with continuous medication will make your treatment more effective."
+          }
+        ]
+      },
+      "stress": {
+        "title": "Managing Stress",
+        "subtitle": "Take care of your mental health during treatment.",
+        "body": [
+          {
+            "text": "Simple ways to care for your mind:\nTalk to someone you trust or the medical team when you feel anxious.\nGet enough rest, do light exercise, and engage in relaxing activities such as listening to music, reading books, or practicing deep breathing."
+          },
+          {
+            "text": "If you experience persistent stress, anxiety, or sadness that disrupts your daily life, you should consult a doctor or a mental health professional for proper advice and care."
+          }
+        ]
+      }
+    }
+  },
+  "validation": {
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "emailInvalid": "Invalid email address",
+    "passwordMin": "Password must be at least 8 characters",
+    "passwordRequired": "Password is required",
+    "phoneInvalid": "Phone must be 10 digits starting with 0",
+    "idCardInvalid": "ID card must be 13 digits",
+    "hospitalNumberInvalid": "Hospital number must be 8–13 digits",
+    "prefixRequired": "Please select a title",
+    "otpInvalid": "Incorrect code",
+    "pinInvalid": "PIN must be 6 digits",
+    "pinMismatch": "PINs do not match",
+    "identifierRequired": "Please enter your phone or email",
+    "credentialRequired": "Please enter your password or PIN",
+    "genderRequired": "Please select a gender",
+    "dateOfBirthInvalid": "Please enter a valid date of birth"
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night"
+    },
+    "tagline": "Let's take care of your health today",
+    "overview": "Today's overview",
+    "healthStatus": "Health status: good",
+    "healthStatusSubtitle": "Keep it up!",
+    "latestAssessment": "Latest assessment",
+    "noAssessment": "No data yet",
+    "aiInfo": "AI insights",
+    "aiInfoSubtitle": "No severe symptoms detected",
+    "actions": "Health actions",
+    "assessment": "Symptom assessment",
+    "assessmentSubtitle": "Check your symptoms",
+    "dailyLog": "Daily health log",
+    "dailyLogSubtitle": "Check in on your health in a few quick steps",
+    "healthTips": "Health tips for you",
+    "healthTipsHint": "Drink enough water and get plenty of rest"
+  },
+  "doctor": {
+    "greeting": "Hello,",
+    "overview": "Overview",
+    "logout": "Log out",
+    "notifications": "Notifications",
+    "nav": {
+      "dashboard": "Dashboard",
+      "patients": "Patients",
+      "appointments": "Appointments",
+      "chat": "Messages",
+      "profile": "Profile"
+    },
+    "cards": {
+      "current": "Patients in treatment",
+      "highRisk": "High-risk patients",
+      "waitingResult": "Patients awaiting results"
+    },
+    "patientsOverview": "Patient overview",
+    "videos": {
+      "title": "Medication videos to review ({count})",
+      "seeAll": "See all",
+      "patientName": "Mr. Somchai Jaidee"
+    },
+    "patients": {
+      "title": "All patients",
+      "back": "Back",
+      "searchPlaceholder": "Search name / HN",
+      "filterLabel": "Filter",
+      "checkinPrefix": "Checked in",
+      "empty": "No patients match these filters",
+      "filters": {
+        "all": "All",
+        "high_risk": "High risk",
+        "active": "In treatment",
+        "waiting_result": "Awaiting results"
+      },
+      "columns": {
+        "name": "Name",
+        "hn": "HN",
+        "type": "Type",
+        "status": "Status"
+      }
+    },
+    "status": {
+      "active": "In treatment",
+      "waiting_result": "Awaiting results",
+      "completed": "Completed",
+      "high_risk": "High risk",
+      "unknown": "Unspecified"
+    }
+  },
+  "riskLevel": {
+    "low": "Low risk",
+    "medium": "Medium risk",
+    "high": "High risk"
+  },
+  "profile": {
+    "title": "My profile",
+    "roleLabels": {
+      "patient": "Patient",
+      "non_patient": "User",
+      "admin": "Admin"
+    },
+    "personalInfo": "Personal information",
+    "email": "Email",
+    "phone": "Phone number",
+    "idCard": "National ID",
+    "address": "Address",
+    "notProvided": "-",
+    "logout": "Log out"
+  },
+  "assessment": {
+    "title": "TB Screening Assessment",
+    "intro": {
+      "title": "Check your symptoms with AI",
+      "description": "Answer a few short questions for a preliminary TB risk assessment",
+      "bullet1": "Your information stays private",
+      "bullet2": "Processed by an AI-assisted model",
+      "bullet3": "Personalized results",
+      "start": "Start assessment"
+    },
+    "pages": {
+      "page1": {
+        "title": "Cough symptoms"
+      },
+      "page2": {
+        "title": "General symptoms"
+      }
+    },
+    "questions": {
+      "q01": {
+        "text": "In the past month, have you had a daily cough for more than 2 weeks?",
+        "options": {
+          "q01_yes": "Yes",
+          "q01_no": "No"
+        }
+      },
+      "q02": {
+        "text": "In the past month, have you coughed up blood or blood-streaked sputum?",
+        "options": {
+          "q02_yes": "Yes",
+          "q02_no": "No"
+        }
+      },
+      "q03": {
+        "text": "In the past month, have you had a cough, but for less than 2 weeks?",
+        "options": {
+          "q03_yes": "Yes",
+          "q03_no": "No"
+        }
+      },
+      "q04": {
+        "text": "In the past month, have you lost more than 5% of your body weight without a known cause?",
+        "options": {
+          "q04_yes": "Yes",
+          "q04_no": "No"
+        }
+      },
+      "q05": {
+        "text": "In the past month, have you had a daily fever for at least 1 week?",
+        "options": {
+          "q05_yes": "Yes",
+          "q05_no": "No"
+        }
+      },
+      "q06": {
+        "text": "In the past month, have you had unusual night sweats that soaked your pillow or clothes?",
+        "options": {
+          "q06_yes": "Yes",
+          "q06_no": "No"
+        }
+      }
+    },
+    "verdicts": {
+      "low": {
+        "label": "Low risk",
+        "summary": "No symptoms indicating TB were found at this time. Keep monitoring your health and watch for any new symptoms.",
+        "recommendation": "Continue with regular health care. If you develop a persistent cough or other unusual symptoms, see a doctor for further evaluation."
+      },
+      "medium": {
+        "label": "Medium risk (monitoring group)",
+        "summary": "You have some symptoms that may be related to TB. We recommend consulting a doctor and monitoring your symptoms closely.",
+        "recommendation": "Get a chest X-ray once a year and see a doctor for further evaluation. If symptoms worsen, or you develop fever, cough, or continued weight loss, see a doctor promptly."
+      },
+      "high": {
+        "label": "High risk (possible TB)",
+        "summary": "Based on your assessment, you have a high risk of TB. We recommend getting further testing as soon as possible.",
+        "recommendation": "Please see a doctor or visit a hospital as soon as possible for a sputum test (AFB) and chest X-ray (CXR). TB is curable when detected early."
+      }
+    },
+    "wizard": {
+      "back": "Back",
+      "next": "Next",
+      "viewResults": "View results",
+      "submitting": "Processing...",
+      "incomplete": "Please answer all questions before continuing"
+    },
+    "result": {
+      "title": "Assessment result",
+      "scoreLabel": "Total score",
+      "save": "Save result",
+      "saving": "Saving...",
+      "saved": "Result saved",
+      "saveSuccess": "Assessment result saved",
+      "autoSaved": "This result was saved automatically for you.",
+      "backHome": "Back to home",
+      "riskTitle": {
+        "low": "Low risk",
+        "high": "High risk",
+        "medium": "Medium risk"
+      },
+      "recommendedSteps": "Recommended steps for you",
+      "aiInsight": {
+        "title": "AI Insight",
+        "low": "From your reported symptoms, no signs of TB risk were found. However, if you start to have a cough lasting 2 weeks or more, a low fever in the evenings, or weight loss, please come back and retake the risk assessment.",
+        "medium": "Your reported symptoms fall within the medium-risk range. We recommend starting a daily symptom log to track changes, and consulting a doctor via Telemedicine for initial advice on self-care and preventing the spread of infection."
+      },
+      "mediumActions": {
+        "stepTitle": "1. Get further testing",
+        "telemedicine": "Telemedicine",
+        "telemedicineSub": "Video call a doctor for an initial consultation — convenient and quick",
+        "onsite": "Book a hospital visit",
+        "onsiteSub": "Reserve ahead for a detailed examination at the hospital"
+      },
+      "queueActions": {
+        "nextStepsTitle": "Next steps",
+        "step1": "We'll send your information to the hospital to schedule a date and time",
+        "step2": "Staff will contact you to confirm the date, time, and type of test",
+        "getQueue": "Get a preliminary queue ticket",
+        "callHospital": "Call the hospital"
+      },
+      "lowRiskActions": {
+        "hygiene": "Health & hygiene tips",
+        "hygieneSub": "Read articles and advice on taking care of your health",
+        "dailyTracking": "Track your symptoms daily",
+        "dailyTrackingSub": "Complete a daily symptom check",
+        "recommended": "Recommended",
+        "retake": "Retake the assessment",
+        "retakeSub": "If your symptoms change",
+        "aiChatbot": "Ask the AI chatbot",
+        "aiChatbotSub": "Get answers to your questions any time, 24/7"
+      },
+      "highRiskActions": {
+        "step1Title": "Get further testing",
+        "bookHospital": "Book a hospital visit",
+        "bookHospitalSub": "Choose a date and time that works for you",
+        "step2Title": "Talk to a doctor",
+        "telemedicine": "Telemedicine",
+        "telemedicineSub": "Hear your results online via video call with a doctor",
+        "atHospital": "Get results at the hospital",
+        "atHospitalSub": "Hear your results in person at the hospital"
+      },
+      "mediumRiskActions": {
+        "step1Title": "Get further testing",
+        "telemedicine": "Telemedicine",
+        "telemedicineSub": "Book a video call with a doctor for an initial consultation — convenient and quick",
+        "bookHospital": "Book a hospital visit",
+        "bookHospitalSub": "Book ahead for a detailed evaluation at the hospital",
+        "step2Title": "Keep tracking your symptoms",
+        "trackingHint": "Complete a daily symptom check so the system can track your symptoms and re-assess your risk",
+        "startTracking": "Start tracking symptoms"
+      }
+    },
+    "questionsArchived": {
+      "q05": {
+        "text": "In the past month, have you had a persistent low-grade fever for more than 1 week?",
+        "options": {
+          "q05_yes": "Yes",
+          "q05_no": "No"
+        }
+      },
+      "q08": {
+        "text": "In the past 6 months, has anyone in your household had pulmonary TB?",
+        "options": {
+          "q08_yes": "Yes",
+          "q08_no": "No"
+        }
+      },
+      "q09": {
+        "text": "Do you have any of the following risk factors? (select all that apply)",
+        "options": {
+          "q09_elderly_comorbid": "Aged 65+ with a comorbidity such as diabetes (DM), COPD, chronic kidney disease (CKD), or smoking",
+          "q09_dm_young": "Diabetic (under 65) with HbA1c greater than 7",
+          "q09_hiv": "Living with HIV",
+          "q09_contact": "Living with someone diagnosed with TB (in the past 6 months)",
+          "q09_hcw": "Healthcare worker or caregiver",
+          "q09_substance": "Substance use or regular alcohol use",
+          "q09_prison": "Currently or previously incarcerated",
+          "q09_none": "None of the above"
+        }
+      }
+    },
+    "pagesArchived": {
+      "page3": {
+        "title": "Other symptoms & contact"
+      },
+      "page4": {
+        "title": "Risk factors"
+      }
+    }
+  },
+  "onboarding": {
+    "role": {
+      "title": "What best describes you?",
+      "subtitle": "This helps us tailor your care experience to your needs.",
+      "nonPatientTitle": "I have not been diagnosed with TB",
+      "nonPatientSubtitle": "For prevention and early detection",
+      "patientTitle": "I have been diagnosed with TB",
+      "patientSubtitle": "For treatment and recovery tracking",
+      "hint": "You can change this later in settings."
+    },
+    "hospitalNumber": {
+      "title": "Enter your Hospital Number (HN)",
+      "subtitle": "To link your treatment records with the hospital.",
+      "label": "HN",
+      "placeholder": "Enter your HN",
+      "submit": "Link account",
+      "submitting": "Linking..."
+    }
+  }
+}
