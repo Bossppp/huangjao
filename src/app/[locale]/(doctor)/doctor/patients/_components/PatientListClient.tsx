@@ -28,7 +28,7 @@ export default function PatientListClient({ initialFilter }: Props) {
   });
 
   return (
-    <div className="flex flex-col gap-4 px-5 pt-6 pb-8">
+    <div className="flex flex-col gap-4 px-5 pt-6 pb-8 lg:px-8">
       <div className="flex items-center gap-3">
         <button
           type="button"

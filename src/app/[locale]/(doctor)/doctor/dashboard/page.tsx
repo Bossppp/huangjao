@@ -30,9 +30,9 @@ export default function DoctorDashboardPage() {
 
       {/* Each card is one stage of the funnel, and opens the patient list
           pre-filtered to exactly the rows it counted. */}
-      <section className="space-y-3 px-5 pt-4">
+      <section className="space-y-3 px-5 pt-4 lg:px-8 lg:pt-6">
         <h2 className="text-font-cl1 text-sm font-semibold">{t("patientsOverview")}</h2>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3 lg:gap-6">
           <StatCard
             icon={<HeartPulse className="size-5" />}
             iconBg="border-blue-200 bg-blue-50 text-blue-600"
@@ -57,7 +57,7 @@ export default function DoctorDashboardPage() {
         </div>
       </section>
 
-      <section className="px-5 pt-6">
+      <section className="px-5 pt-6 lg:px-8">
         <MedVideoList onItemClick={featureUnavailable} onSeeAll={featureUnavailable} />
       </section>
     </div>

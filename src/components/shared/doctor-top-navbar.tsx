@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, LogOut } from "lucide-react";
+import { Bell, HeartHandshake, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
@@ -36,8 +36,14 @@ export function DoctorTopNavbar() {
   });
 
   return (
-    <header className="bg-bg2 flex items-center justify-end px-5 py-3">
-      <div className="flex items-center gap-1">
+    <header className="bg-bg2 flex items-center justify-between px-5 py-3">
+      {/* The wordmark only earns its place once the header is wide; on a
+          phone the buttons keep the row to themselves. */}
+      <span className="text-font-cl1 hidden items-center gap-2 md:flex">
+        <HeartHandshake className="text-accent1 size-5" />
+        <span className="text-base font-semibold tracking-tight">{tCommon("appName")}</span>
+      </span>
+      <div className="flex flex-1 items-center justify-end gap-1">
         <button
           type="button"
           onClick={unimplemetned(tCommon("featureUnavailable"))}

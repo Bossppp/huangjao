@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { Geist, Geist_Mono } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import { ApiProvider } from "@/lib/api/provider";
+import { SerwistProvider } from "@/components/shared/serwist-provider";
 import { Toaster } from "@/components/shadcn/sonner";
 import "./globals.css";
 
@@ -20,6 +21,18 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "huangjao",
   description: "TB screening and health assessment",
+  // Tells iOS to run the installed app chrome-less, like display:standalone
+  // does for Android — Safari ignores the manifest for this.
+  appleWebApp: { capable: true, title: "ห่วงเจ้า", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#20777c",
+  width: "device-width",
+  initialScale: 1,
+  // Lets the page paint under the notch/home indicator so the
+  // env(safe-area-inset-*) padding on the bottom navs actually has room to work.
+  viewportFit: "cover",
 };
 
 export function generateStaticParams() {
@@ -45,7 +58,9 @@ export default async function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <ApiProvider>{children}</ApiProvider>
+          <SerwistProvider swUrl="/serwist/sw.js">
+            <ApiProvider>{children}</ApiProvider>
+          </SerwistProvider>
           <Toaster richColors position="top-center" />
         </NextIntlClientProvider>
       </body>
