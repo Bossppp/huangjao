@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock, User } from "lucide-react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { ArrowLeft, Lock, User } from "lucide-react";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
@@ -24,12 +24,18 @@ const loginFormSchema = z.object({
 });
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 type Method = "password" | "pin";
+// PIN entry gets its own step rather than unfolding a keypad under the form:
+// the pad is tall enough that it pushed the submit button off a short screen,
+// and a full screen for it matches how registration already collects a PIN.
+type Step = "form" | "pin";
 
 export default function LoginPage() {
   const t = useTranslations("auth.login");
   const tValidation = useTranslations("validation");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const signIn = useSession((s) => s.signIn);
+  const [step, setStep] = useState<Step>("form");
   const [actor, setActor] = useState<Actor>("user");
   const [method, setMethod] = useState<Method>("password");
   const isDoctor = actor === "doctor";
@@ -42,14 +48,12 @@ export default function LoginPage() {
     control,
     getValues,
     reset,
+    trigger,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: { identifier: "", credential: "" },
   });
-
-  const credential = useWatch({ control, name: "credential" });
-  const pinIncomplete = effectiveMethod === "pin" && credential.length !== 6;
 
   const loginMutation = useLogin({
     onSuccess: (data) => {
@@ -66,12 +70,72 @@ export default function LoginPage() {
       router.replace("/");
       router.refresh();
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => {
+      toast.error(error.message);
+      reset({ identifier: getValues("identifier"), credential: "" });
+    },
   });
+
+  const submitLogin = handleSubmit((data) =>
+    loginMutation.mutate({ ...data, method: effectiveMethod, actor }),
+  );
+
+  /**
+   * Password logs in directly. PIN validates just the identifier and hands
+   * off to the keypad step — the credential is still empty at this point, so
+   * the full schema would reject it.
+   */
+  async function onFormSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (effectiveMethod === "pin") {
+      if (await trigger("identifier")) setStep("pin");
+      return;
+    }
+    void submitLogin(event);
+  }
 
   function selectMethod(next: Method) {
     setMethod(next);
     reset({ identifier: getValues("identifier"), credential: "" });
+  }
+
+  if (step === "pin") {
+    return (
+      <div className="flex flex-1 flex-col gap-6">
+        <button
+          type="button"
+          onClick={() => {
+            reset({ identifier: getValues("identifier"), credential: "" });
+            setStep("form");
+          }}
+          className="text-font-cl2 hover:text-font-cl1 flex h-5 items-center gap-1 text-sm"
+        >
+          <ArrowLeft className="size-4" />
+          {tCommon("back")}
+        </button>
+
+        <div className="space-y-1 text-center">
+          <h1 className="text-font-cl1 text-2xl font-semibold">{t("pinStepTitle")}</h1>
+          {/* Echo the identifier so it is obvious which account is being
+              unlocked — the field itself is a screen away now. */}
+          <p className="text-font-cl2 text-sm">{getValues("identifier")}</p>
+        </div>
+
+        <Controller
+          name="credential"
+          control={control}
+          render={({ field }) => (
+            <PinPad
+              value={field.value}
+              onChange={field.onChange}
+              // Submits itself on the sixth digit; there is no button to press.
+              onComplete={() => void submitLogin()}
+              disabled={loginMutation.isPending}
+            />
+          )}
+        />
+      </div>
+    );
   }
 
   return (
@@ -93,12 +157,7 @@ export default function LoginPage() {
         <p className="text-font-cl2 text-sm">{t("subtitle")}</p>
       </div>
 
-      <form
-        className="flex flex-1 flex-col gap-6"
-        onSubmit={handleSubmit((data) =>
-          loginMutation.mutate({ ...data, method: effectiveMethod, actor }),
-        )}
-      >
+      <form className="flex flex-1 flex-col gap-6" onSubmit={onFormSubmit}>
         <div className="bg-bg2 flex flex-col gap-4 rounded-xl p-5">
           <FormField
             id="identifier"
@@ -164,26 +223,9 @@ export default function LoginPage() {
           )}
         </div>
 
-        {effectiveMethod === "pin" && (
-          <div className="flex flex-col items-center gap-5">
-            <span className="text-font-cl2 text-sm font-medium">{t("pinLabel")}</span>
-            <Controller
-              name="credential"
-              control={control}
-              render={({ field }) => (
-                <PinPad
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabled={loginMutation.isPending}
-                />
-              )}
-            />
-          </div>
-        )}
-
         <button
           type="submit"
-          disabled={loginMutation.isPending || pinIncomplete}
+          disabled={loginMutation.isPending}
           className="bg-btn1 text-btn1-fg hover:bg-btn1-hover mt-auto rounded-lg py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loginMutation.isPending ? t("submitting") : t("submit")}
