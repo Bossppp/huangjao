@@ -43,7 +43,7 @@ export function DoctorBottomNav() {
       aria-label="Primary"
       className="bg-bg2 lg:border-border1/40 sticky bottom-0 z-10 lg:static lg:order-1 lg:w-56 lg:shrink-0 lg:border-r"
     >
-      <ul className="mx-auto flex items-stretch justify-around px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:max-w-sm lg:mx-0 lg:max-w-none lg:flex-col lg:justify-start lg:gap-1 lg:px-3 lg:py-4">
+      <ul className="mx-auto flex items-stretch justify-around px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:mx-0 lg:max-w-none lg:flex-col lg:justify-start lg:gap-1 lg:px-3 lg:py-4">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = item.ready && isActive(pathname, item.href);
