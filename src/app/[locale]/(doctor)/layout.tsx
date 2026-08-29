@@ -16,7 +16,7 @@ import { DoctorGuard } from "@/components/shared/route-guard";
 export default function DoctorLayout({ children }: { children: ReactNode }) {
   return (
     <div className="bg-bg1 flex h-svh flex-col">
-      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col overflow-hidden shadow-sm md:max-w-3xl lg:max-w-6xl">
+      <div className="mx-auto flex min-h-0 w-full flex-1 flex-col overflow-hidden shadow-sm md:max-w-3xl lg:max-w-6xl">
         <DoctorTopNavbar />
 
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">

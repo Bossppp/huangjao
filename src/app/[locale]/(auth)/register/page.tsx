@@ -189,7 +189,11 @@ export default function RegisterPage() {
 
   if (step === "pin") {
     return (
-      <div className="flex flex-1 flex-col gap-10">
+      <div className="flex flex-1 flex-col gap-6">
+        {/* Placeholder for the back button that appears on the confirm step —
+            without it the heading and pad shift down by a row between steps. */}
+        <span aria-hidden className="h-5" />
+
         <div className="space-y-1 text-center">
           <h1 className="text-font-cl1 text-2xl font-semibold">{t("pin.title")}</h1>
           <p className="text-font-cl2 text-sm">{t("pin.subtitle")}</p>
@@ -209,14 +213,14 @@ export default function RegisterPage() {
 
   if (step === "pinConfirm") {
     return (
-      <div className="flex flex-1 flex-col gap-10">
+      <div className="flex flex-1 flex-col gap-6">
         <button
           type="button"
           onClick={() => {
             setPinConfirm("");
             setStep("pin");
           }}
-          className="text-font-cl2 hover:text-font-cl1 flex items-center gap-1 text-sm"
+          className="text-font-cl2 hover:text-font-cl1 flex h-5 items-center gap-1 text-sm"
         >
           <ArrowLeft className="size-4" />
           {t("pin.back")}

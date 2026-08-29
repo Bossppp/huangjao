@@ -31,7 +31,7 @@ export function PinPad({ value, onChange, onComplete, length = 6, disabled = fal
   }
 
   return (
-    <div className="flex flex-col items-center gap-10">
+    <div className="flex flex-col items-center gap-6">
       <div className="flex gap-3.5" role="status" aria-label={`${value.length}/${length}`}>
         {Array.from({ length }).map((_, i) => (
           <span
@@ -43,7 +43,7 @@ export function PinPad({ value, onChange, onComplete, length = 6, disabled = fal
         ))}
       </div>
 
-      <div className="grid grid-cols-3 gap-x-8 gap-y-5">
+      <div className="grid grid-cols-3 gap-x-8 gap-y-3">
         {KEYS.map((key, i) =>
           key === "" ? (
             <span key={i} />
