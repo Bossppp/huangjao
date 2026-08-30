@@ -13,7 +13,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
 
   return (
     <div className="bg-bg1 flex h-svh flex-col sm:items-center sm:justify-center sm:p-6">
-      <div className="bg-bg1 sm:border-border1/50 flex min-h-0 w-full flex-1 flex-col overflow-hidden shadow-sm sm:max-h-168 sm:max-w-md sm:rounded-3xl sm:border sm:shadow-lg md:max-h-200 md:max-w-xl">
+      <div className="bg-bg1 sm:border-border1/50 flex min-h-0 w-full flex-1 flex-col overflow-hidden shadow-sm sm:max-h-168 sm:max-w-sm sm:rounded-3xl sm:border sm:shadow-lg">
         <header className="bg-bg2 text-font-cl1 flex shrink-0 items-center gap-2 px-5 py-4">
           <span className="text-accent1 flex size-9 items-center justify-center rounded-full bg-white/10">
             <HeartHandshake className="size-5" />
