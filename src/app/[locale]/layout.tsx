@@ -58,7 +58,11 @@ export default async function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <SerwistProvider swUrl="/serwist/sw.js">
+          {/* Off in development: the worker caches /_next/static with CacheFirst,
+              which is correct for content-hashed production assets but poison in
+              dev, where Turbopack rebuilds chunks constantly — a stale cache hit
+              then fails as a ChunkLoadError. */}
+          <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV !== "production"}>
             <ApiProvider>{children}</ApiProvider>
           </SerwistProvider>
           <Toaster richColors position="top-center" />
