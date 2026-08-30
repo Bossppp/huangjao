@@ -25,6 +25,13 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * One nav, two shapes: a bottom bar on phones, a left rail from `lg` up.
+ *
+ * Same markup drives both — the list flips from a row to a column and the items
+ * from stacked icon-over-label to icon-beside-label. Keeping it as one component
+ * means the active-route logic and the "not built yet" toasts can't drift apart.
+ */
 export function DoctorBottomNav() {
   const t = useTranslations("doctor.nav");
   const tCommon = useTranslations("common");
@@ -32,13 +39,16 @@ export function DoctorBottomNav() {
   const router = useRouter();
 
   return (
-    <nav aria-label="Primary" className="bg-bg2 sticky bottom-0 z-10">
-      <ul className="mx-auto flex max-w-sm items-stretch justify-around px-2 py-2">
+    <nav
+      aria-label="Primary"
+      className="bg-bg2 lg:border-border1/40 sticky bottom-0 z-10 lg:static lg:order-1 lg:w-56 lg:shrink-0 lg:border-r"
+    >
+      <ul className="mx-auto flex items-stretch justify-around px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:mx-0 lg:max-w-none lg:flex-col lg:justify-start lg:gap-1 lg:px-3 lg:py-4">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = item.ready && isActive(pathname, item.href);
           return (
-            <li key={item.href} className="flex-1">
+            <li key={item.href} className="flex-1 lg:flex-none">
               <button
                 type="button"
                 onClick={
@@ -47,11 +57,13 @@ export function DoctorBottomNav() {
                     : unimplemetned(tCommon("featureUnavailable"))
                 }
                 aria-current={active ? "page" : undefined}
-                className={`flex w-full flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors ${
-                  active ? "text-font-cl1 font-semibold" : "text-font-cl2 hover:text-font-cl1"
+                className={`flex w-full flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors lg:flex-row lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm ${
+                  active
+                    ? "text-font-cl1 lg:bg-bg4 font-semibold"
+                    : "text-font-cl2 hover:text-font-cl1 lg:hover:bg-bg4/60"
                 }`}
               >
-                <Icon className="size-5" />
+                <Icon className="size-5 lg:shrink-0" />
                 <span>{t(item.labelKey)}</span>
               </button>
             </li>

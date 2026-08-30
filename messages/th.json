@@ -35,7 +35,9 @@
       "methodPassword": "รหัสผ่าน",
       "methodPin": "PIN",
       "pinLabel": "PIN 6 หลัก",
-      "pinPlaceholder": "กรอก PIN ของคุณ"
+      "pinPlaceholder": "กรอก PIN ของคุณ",
+      "pinStepTitle": "กรอก PIN ของคุณ",
+      "pinStepSubtitle": "กรอกรหัส PIN 6 หลักเพื่อเข้าสู่ระบบ"
     },
     "register": {
       "title": "ลงทะเบียน",

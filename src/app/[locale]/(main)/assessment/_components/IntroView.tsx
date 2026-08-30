@@ -28,7 +28,17 @@ export function IntroView({ onStart }: { onStart: () => void }) {
 
       <div className="mt-6 flex justify-center">
         <div className="bg-bg2 relative h-52 w-52 overflow-hidden rounded-3xl">
-          <Image src="/ai_boi.png" alt={t("title")} fill className="object-contain p-3" priority />
+          {/* `fill` without `sizes` makes Next assume 100vw and serve a far wider
+              variant than the 208px box needs. Not `priority`: it sits below the
+              heading and off-screen on a phone, so preloading it would compete
+              with the actual LCP element. */}
+          <Image
+            src="/ai_boi.png"
+            alt={t("title")}
+            fill
+            sizes="208px"
+            className="object-contain p-3"
+          />
         </div>
       </div>
 

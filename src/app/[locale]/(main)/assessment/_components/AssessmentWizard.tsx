@@ -149,7 +149,7 @@ export function AssessmentWizard({ pages }: Props) {
   }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex min-h-full flex-col">
       <div className="bg-bg3 sticky top-0 z-10 px-4 pt-4 pb-3 shadow-sm">
         <div className="flex items-center gap-3">
           <button
@@ -173,7 +173,7 @@ export function AssessmentWizard({ pages }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 px-4 pt-5 pb-36">
+      <div className="flex flex-col gap-5 px-4 pt-5 pb-5">
         {currentPage.questions.map((question) => (
           <QuestionCard
             key={question.id}
@@ -186,7 +186,11 @@ export function AssessmentWizard({ pages }: Props) {
         ))}
       </div>
 
-      <div className="border-border1 bg-bg3/95 fixed bottom-16 left-1/2 w-full max-w-sm -translate-x-1/2 border-t px-4 py-3 backdrop-blur-sm">
+      {/* Sticky, not fixed: it rides the bottom of the scroll area, so it lands
+          flush on the nav whatever height the nav ends up (safe-area padding
+          made the old `bottom-16` guess wrong on notched phones). `mt-auto`
+          keeps it at the bottom when a page is shorter than the viewport. */}
+      <div className="border-border1 bg-bg3/95 sticky bottom-0 mt-auto border-t px-4 py-3 backdrop-blur-sm">
         <button
           type="button"
           onClick={handleNext}

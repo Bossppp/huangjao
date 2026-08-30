@@ -35,7 +35,9 @@
       "methodPassword": "Password",
       "methodPin": "PIN",
       "pinLabel": "6-digit PIN",
-      "pinPlaceholder": "Enter your PIN"
+      "pinPlaceholder": "Enter your PIN",
+      "pinStepTitle": "Enter your PIN",
+      "pinStepSubtitle": "Enter your 6-digit PIN to sign in"
     },
     "register": {
       "title": "Register",

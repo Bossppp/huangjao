@@ -26,10 +26,10 @@ export default function MedVideoList({ onItemClick, onSeeAll }: Props) {
         </button>
       </div>
 
-      <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1">
+      <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 lg:-mx-8 lg:px-8">
         {VIDEOS.map((i) => (
           <button key={i} type="button" onClick={onItemClick} className="w-20 shrink-0 space-y-1.5">
-            <span className="bg-bg3 text-font-cl2 flex aspect-square w-20 items-center justify-center rounded-xl">
+            <span className="bg-bg3 text-font-cl2 flex aspect-square w-20 items-center justify-center rounded-xl lg:w-28">
               <Play className="size-6" />
             </span>
             <span className="text-font-cl2 block truncate text-center text-[11px]">
