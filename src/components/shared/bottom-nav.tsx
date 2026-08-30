@@ -38,7 +38,7 @@ export function BottomNav() {
 
   return (
     <nav aria-label="Primary" className="bg-bg2 sticky bottom-0 z-10">
-      <ul className="mx-auto flex items-stretch justify-around px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:max-w-sm">
+      <ul className="mx-auto flex items-stretch justify-around px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const className =
