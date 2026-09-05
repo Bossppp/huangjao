@@ -1,21 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { routing } from "@/i18n/routing";
 import { ApiProvider } from "@/lib/api/provider";
 import { SerwistProvider } from "@/components/shared/serwist-provider";
 import { Toaster } from "@/components/shadcn/sonner";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// One variable file covers every weight the UI asks for.
+const unbounded = localFont({
+  src: "../../fonts/Unbounded.woff2",
+  weight: "200 900",
+  variable: "--font-en",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Prompt ships no variable file, so only the four weights the app actually
+// uses are loaded. Nothing here is italic, so those faces are left out too.
+const prompt = localFont({
+  src: [
+    { path: "../../fonts/Prompt-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../../fonts/Prompt-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../../fonts/Prompt-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../../fonts/Prompt-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-th",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -52,10 +63,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html
-      lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang={locale} className={`${unbounded.variable} ${prompt.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           {/* Off in development: the worker caches /_next/static with CacheFirst,

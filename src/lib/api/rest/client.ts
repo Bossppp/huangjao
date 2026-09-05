@@ -28,15 +28,14 @@ export function createTransactionSender(baseUrl: string, apiKey: string): Transa
         throw new ApiError(0, "Network request failed");
       }
 
+      const raw = await res.text();
+      console.info(`[transaction] HTTP ${res.status}`, raw);
+
       if (!res.ok) {
-        const message = await res
-          .json()
-          .then((data: { message?: string }) => data.message)
-          .catch(() => undefined);
+        const message = (JSON.parse(raw) as { message?: string })?.message;
         throw new ApiError(res.status, message ?? `Transaction rejected (${res.status})`);
       }
-
-      return (await res.json()) as TransactionResponse;
+      return JSON.parse(raw) as TransactionResponse;
     },
   };
 }
