@@ -7,7 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
-import { ActorToggle, type Actor } from "@/components/shared/actor-toggle";
+import type { Actor } from "@/components/shared/actor-toggle";
 import { unimplemetned } from "@/components/shared/bottom-nav";
 import { FormField } from "@/components/shared/form-field";
 import { PinPad } from "@/components/shared/pin-pad";
@@ -36,7 +36,9 @@ export default function LoginPage() {
   const router = useRouter();
   const signIn = useSession((s) => s.signIn);
   const [step, setStep] = useState<Step>("form");
-  const [actor, setActor] = useState<Actor>("user");
+  // Doctors are provisioned by the hospital and sign in elsewhere; this
+  // screen is patients only, so the actor never changes.
+  const [actor] = useState<Actor>("user");
   const [method, setMethod] = useState<Method>("password");
   const isDoctor = actor === "doctor";
   // Doctors authenticate with email + password only.
@@ -140,16 +142,6 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="flex justify-end">
-        <ActorToggle
-          value={actor}
-          onChange={(next) => {
-            setActor(next);
-            reset({ identifier: getValues("identifier"), credential: "" });
-          }}
-        />
-      </div>
-
       <div className="space-y-1 text-center">
         <h1 className="text-font-cl1 text-2xl font-semibold">
           {isDoctor ? t("titleDoctor") : t("title")}
