@@ -1,10 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useReducer, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { toast } from "sonner";
 import type { ClientPage } from "@/lib/assessment/config";
+import { computeVerdict } from "@/lib/assessment/engine";
 import type { RiskGroupId } from "@/lib/assessment/risk-groups";
+import {
+  clearWizardSession,
+  readWizardSession,
+  writeWizardSession,
+  type WizardSnapshot,
+} from "@/lib/assessment/wizard-session";
 import { useSubmitAssessment } from "@/lib/api/hooks/assessment";
 import type { AssessmentResult } from "@/lib/api/types";
 import type { Respondent } from "@/lib/validation/respondent";
@@ -49,6 +56,52 @@ const LEAD_STEPS = 2;
 
 type Phase = "greeting" | "respondent" | "riskGroup" | "quiz" | "submitting" | "result";
 
+type WizardState = {
+  phase: Phase;
+  respondent: Respondent | null;
+  riskGroup: RiskGroupId | null;
+  quiz: QuizState;
+  result: AssessmentResult | null;
+};
+
+function toAnswerList(answers: Record<string, string[]>) {
+  return Object.entries(answers).map(([questionId, optionIds]) => ({ questionId, optionIds }));
+}
+
+/**
+ * Where to pick up after a remount. Mostly "where we were", with two cases
+ * that need care:
+ *
+ * - "submitting" means the transaction was already fired — `fetch` does not
+ *   stop because a component unmounted — but its response went to a
+ *   component that no longer exists. Re-sending would create a duplicate
+ *   record, so the verdict is recomputed here (scoring is local and pure)
+ *   and the worker lands on the result as if nothing happened.
+ * - "result" with nothing to show has nowhere to go but the start.
+ */
+function restore(saved: WizardSnapshot | null, pages: ClientPage[]): WizardState {
+  if (!saved) {
+    return {
+      phase: "greeting",
+      respondent: null,
+      riskGroup: null,
+      quiz: { pageIdx: 0, answers: {} },
+      result: null,
+    };
+  }
+  // Clamped in case the questionnaire got shorter between builds.
+  const quiz = { ...saved.quiz, pageIdx: Math.min(saved.quiz.pageIdx, pages.length - 1) };
+
+  if (saved.phase === "submitting") {
+    const result = { ...computeVerdict(toAnswerList(quiz.answers)), submittedAt: new Date() };
+    return { ...saved, phase: "result", quiz, result };
+  }
+  if (saved.phase === "result" && !saved.result) {
+    return { ...saved, phase: "greeting", quiz };
+  }
+  return { ...saved, quiz };
+}
+
 type Props = {
   pages: ClientPage[];
 };
@@ -58,11 +111,21 @@ export function AssessmentWizard({ pages }: Props) {
   const tPages = useTranslations("assessment.pages");
   const submitMutation = useSubmitAssessment();
 
-  const [phase, setPhase] = useState<Phase>("greeting");
-  const [respondent, setRespondent] = useState<Respondent | null>(null);
-  const [riskGroup, setRiskGroup] = useState<RiskGroupId | null>(null);
-  const [quiz, dispatch] = useReducer(quizReducer, { pageIdx: 0, answers: {} });
-  const [result, setResult] = useState<AssessmentResult | null>(null);
+  // Switching language remounts this component (the locale is the root
+  // segment of the URL), so state is seeded from sessionStorage on mount. The
+  // lazy initializer only runs in the browser: page.tsx loads this component
+  // with `ssr: false`, so there is no server markup for it to disagree with.
+  const [initial] = useState(() => restore(readWizardSession(), pages));
+
+  const [phase, setPhase] = useState<Phase>(initial.phase);
+  const [respondent, setRespondent] = useState(initial.respondent);
+  const [riskGroup, setRiskGroup] = useState(initial.riskGroup);
+  const [quiz, dispatch] = useReducer(quizReducer, initial.quiz);
+  const [result, setResult] = useState(initial.result);
+
+  useEffect(() => {
+    writeWizardSession({ phase, respondent, riskGroup, quiz, result });
+  }, [phase, respondent, riskGroup, quiz, result]);
 
   const totalSteps = LEAD_STEPS + pages.length;
   const currentPage = pages[quiz.pageIdx]!;
@@ -78,10 +141,7 @@ export function AssessmentWizard({ pages }: Props) {
 
     setPhase("submitting");
     try {
-      const answers = Object.entries(quiz.answers).map(([questionId, optionIds]) => ({
-        questionId,
-        optionIds,
-      }));
+      const answers = toAnswerList(quiz.answers);
       setResult(await submitMutation.mutateAsync({ respondent, answers }));
       setPhase("result");
     } catch {
@@ -93,6 +153,7 @@ export function AssessmentWizard({ pages }: Props) {
   // Straight back to the form, not the greeting: the worker has a queue of
   // people in front of them and has already read the intro once.
   function handleNextPerson() {
+    clearWizardSession();
     dispatch({ type: "RESET" });
     setResult(null);
     setRiskGroup(null);

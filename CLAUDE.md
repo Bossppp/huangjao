@@ -54,7 +54,11 @@ greeting → respondent → riskGroup → quiz (2 pages × 3 questions) → subm
 The progress bar counts `respondent` and `riskGroup` as steps 1–2 and the questionnaire
 pages after them (`LEAD_STEPS` in `AssessmentWizard.tsx`).
 
-Nothing is persisted anywhere on the device. Each person screened is a one-off.
+The wizard mirrors its state to `sessionStorage` (`src/lib/assessment/wizard-session.ts`)
+— not to remember anything, but to survive the remount that a language switch causes
+(the locale is the root URL segment, so `/` → `/isan` rebuilds the whole tree). It is
+tab-scoped, gone when the tab closes, and cleared the moment "screen the next person" is
+tapped. Nothing else is persisted; each person screened is a one-off.
 
 ## The API seam
 
