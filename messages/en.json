@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "Huangjao",
+    "language": "Language",
     "save": "Save",
     "next": "Next",
     "back": "Back",
@@ -404,7 +405,7 @@
         "nextStepsTitle": "Next steps",
         "step1": "We'll send your information to the hospital to schedule a date and time",
         "step2": "Staff will contact you to confirm the date, time, and type of test",
-        "getQueue": "Get a preliminary queue ticket",
+        "getQueue": "Get further testing",
         "callHospital": "Call the hospital"
       },
       "lowRiskActions": {

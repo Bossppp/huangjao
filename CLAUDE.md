@@ -24,7 +24,11 @@ the reference for behaviour but is not a dependency.
 - TanStack Query v5 for all server state — there is no tRPC here
 - Zod v4 — **pinned to `4.0.17`**, do not bump without checking `@hookform/resolvers`
   compatibility (newer zod 4.x minor versions break its types)
-- zustand for the session discriminator, next-intl for th/en
+- zustand for the session discriminator, next-intl for th / en / th-x-isan
+  - Isan is `th-x-isan`, served at `/isan` via `localePrefix.prefixes`. Do not
+    "simplify" the id to `isan` (`Intl` throws `RangeError` on a four-letter
+    primary subtag) or to its ISO 639-3 code `tts` (no CLDR data — it resolves
+    to `en-US`, and it reads as text-to-speech).
 - pnpm (pinned via the `packageManager` field)
 
 ## Scope
