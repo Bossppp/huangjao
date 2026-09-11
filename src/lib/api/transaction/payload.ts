@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { assessmentConfig } from "@/lib/assessment/config";
-import { ageFrom, formatTransactionDate } from "@/lib/format-date";
-import type { AssessmentAnswer, SessionUser } from "../types";
+import type { Respondent } from "@/lib/validation/respondent";
+import type { AssessmentAnswer } from "../types";
 
 const SYMPTOM_FIELDS = ["q01", "q02", "q03", "q04", "q05", "q06"] as const;
 
@@ -47,6 +47,13 @@ const GENDER_LABELS: Record<string, string> = {
   other: "อื่นๆ",
 };
 
+// ISO 8601 with whole seconds — what the spec's example shows.
+function formatCompletedDate(date: Date): string {
+  const whole = new Date(date);
+  whole.setMilliseconds(0);
+  return whole.toISOString();
+}
+
 function scoreFor(questionId: string, answers: AssessmentAnswer[]): number {
   const question = assessmentConfig.questions.find((q) => q.id === questionId);
   const answer = answers.find((a) => a.questionId === questionId);
@@ -63,17 +70,14 @@ function scoreFor(questionId: string, answers: AssessmentAnswer[]): number {
 // =============================================================
 
 export type BuildTransactionInput = {
-  user: Pick<SessionUser, "firstName" | "lastName"> & {
-    gender?: string | null;
-    dateOfBirth?: Date | string | null;
-  };
+  respondent: Respondent;
   answers: AssessmentAnswer[];
   completedAt?: Date;
   transactionId?: string;
 };
 
 export function buildTransactionEnvelope({
-  user,
+  respondent,
   answers,
   completedAt = new Date(),
   transactionId = crypto.randomUUID(),
@@ -85,18 +89,16 @@ export function buildTransactionEnvelope({
 
   const totalScore = scores.reduce((sum, s) => sum + s.score, 0);
 
-  const age = ageFrom(user.dateOfBirth);
-
   const envelope: TransactionEnvelope = {
     event: "huangjao_transaction",
     payload: {
       transaction_id: transactionId,
-      name_surname: `${user.firstName} ${user.lastName}`.trim(),
-      gender: user.gender ? (GENDER_LABELS[user.gender] ?? user.gender) : "",
-      age: age === null ? "" : String(age),
+      name_surname: `${respondent.firstName} ${respondent.lastName}`.trim(),
+      gender: GENDER_LABELS[respondent.gender] ?? respondent.gender,
+      age: String(respondent.age),
       ...Object.fromEntries(scores.map((s) => [s.field, String(s.score)])),
       total_score: String(totalScore),
-      completed_date: formatTransactionDate(completedAt),
+      completed_date: formatCompletedDate(completedAt),
     } as TransactionEnvelope["payload"],
   };
 

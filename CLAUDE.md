@@ -9,99 +9,88 @@
 
 # huangjao (frontend)
 
-Frontend-only shell ("หน้ากาก") for the huangjao TB-screening app. Next.js 16 (App
-Router) + Tailwind v4 + shadcn/ui. **No database, no server code, no API routes.** All
-data comes from an external REST backend, with a client-side mock as the default so every
-screen is playable without one.
+TB-screening survey for village health volunteers (อสม.) and subdistrict health-centre
+staff (รพ.สต.). Next.js 16 (App Router) + Tailwind v4 + shadcn/ui. **No database, no
+server code, no API routes, no accounts.** The health worker opens the app, types in who
+they are screening, answers six questions on that person's behalf, and reads out the
+result. The finished survey goes to LEXTECH as one transaction.
 
-Split out of the original full-stack app (Next.js + tRPC + Prisma/Postgres), which stays
-the reference for behaviour but is not a dependency.
+This is the survey-only cut of a larger app. The full version — sign-in, patient
+dashboard, doctor portal, three languages — is tagged `release-1` on GitHub and is the
+reference for anything that needs restoring.
 
 ## Stack
 
 - Next.js 16, React 19, TypeScript, Tailwind v4
-- shadcn/ui (Nova preset: Radix + Lucide icons + Geist font)
-- TanStack Query v5 for all server state — there is no tRPC here
+- shadcn/ui (Nova preset: Radix + Lucide icons) — only `input`, `label`, `sonner` remain
+- TanStack Query v5 for the two API calls — there is no tRPC here
 - Zod v4 — **pinned to `4.0.17`**, do not bump without checking `@hookform/resolvers`
   compatibility (newer zod 4.x minor versions break its types)
-- zustand for the session discriminator, next-intl for th / en / th-x-isan
+- next-intl for th / en / th-x-isan
   - Isan is `th-x-isan`, served at `/isan` via `localePrefix.prefixes`. Do not
     "simplify" the id to `isan` (`Intl` throws `RangeError` on a four-letter
     primary subtag) or to its ISO 639-3 code `tts` (no CLDR data — it resolves
     to `en-US`, and it reads as text-to-speech).
 - pnpm (pinned via the `packageManager` field)
 
-## Scope
+## The flow
 
-Deliberately narrower than the original app:
+One page (`src/app/[locale]/(main)/page.tsx`), one wizard, six phases:
 
-- **No queue / appointment booking.** The patient flow ends at the assessment result. The
-  result screen still _shows_ the Telemedicine and hospital cards, but tapping them fires
-  the `unimplemetned()` toast rather than starting a flow.
-- **No doctor queue management.** The doctor portal is patient data only: the dashboard's
-  three funnel counts and the searchable, filterable patient list.
+```
+greeting → respondent → riskGroup → quiz (2 pages × 3 questions) → submitting → result
+```
 
-Don't reintroduce queue models, routes, or message keys without being asked.
+- **greeting** addresses the health worker, not the person being screened.
+- **respondent** collects first name, last name, gender, age — exactly the payload
+  fields the transaction needs beyond the answers. Age is asked outright, not derived
+  from a birth date.
+- **riskGroup** is a seven-option single choice (`src/lib/assessment/risk-groups.ts`).
+  **Screen-only**: the payload has no field for it, so it is kept in wizard state and
+  never sent. When LEXTECH adds a slot, map it in `payload.ts`.
+- **result** has no way back into the questions — the transaction has already gone. Its
+  one exit, "screen the next person", returns to `respondent`, not the greeting.
+
+The progress bar counts `respondent` and `riskGroup` as steps 1–2 and the questionnaire
+pages after them (`LEAD_STEPS` in `AssessmentWizard.tsx`).
+
+Nothing is persisted anywhere on the device. Each person screened is a one-off.
 
 ## The API seam
 
 Everything crossing the app boundary goes through `src/lib/api/`:
 
 ```
-UI  ──▶  hooks/*      React Query hooks — the ONLY thing UI may import
-         client.ts    picks an implementation from NEXT_PUBLIC_API_URL
-         rest/*       fetch against the real backend
-         mock/*       seed data + localStorage
-         types.ts     the contract both implementations satisfy
+UI  ──▶  hooks/*        React Query hooks — the ONLY thing UI may import
+         client.ts      the ApiClient + the transaction sender (env-gated)
+         mock/client.ts the ApiClient: static questionnaire + real scoring
+         rest/*         fetch against LEXTECH
+         transaction/   builds the envelope the spec describes
+         types.ts       the contract
 ```
+
+`ApiClient` has two operations: `assessment.getPages()` and `assessment.submit()`.
+The "mock" client is not a fake — the questionnaire is config and scoring runs through
+the real `src/lib/assessment/engine.ts`, so it gives the verdict a backend would. What
+it stands in for is transmission: `submit()` builds the transaction and hands it to the
+sender when one is configured.
 
 Rules:
 
-1. **UI never imports `rest/` or `mock/` directly** — only `hooks/`. That is what keeps
-   the app indifferent to where data comes from.
-2. Both implementations satisfy the same `ApiClient` interface in `types.ts`. Adding an
-   operation means adding it in four places: `types.ts`, `mock/client.ts`,
-   `rest/client.ts`, `hooks/`.
-3. Failures on both sides throw `ApiError { status, message }`, so `onError` handlers
-   behave the same in either mode.
-4. `types.ts` replaces what Prisma used to generate. It is hand-written — there is no
-   codegen step to re-run.
-
-## Mock mode
-
-Active whenever `NEXT_PUBLIC_API_URL` is empty (the default). Same idea as the OTP demo
-mode in `src/lib/otp/client.ts`, which predates it.
-
-Seed accounts live in `src/lib/api/mock/seed.ts` — 4 users and 2 doctors at one hospital.
-Every user logs in with password `user1234` or their 6-digit PIN; doctors use
-`doctor1234`. Phone numbers are `080000000{1..4}`.
-
-| Account               | Who                                               |
-| --------------------- | ------------------------------------------------- |
-| `0800000001` / usr_1  | Confirmed TB patient, active treatment, has an HN |
-| `0800000002` / usr_2  | High-risk suspect (the doctor's high-risk pool)   |
-| `0800000003` / usr_3  | Medium risk, awaiting test results                |
-| `0800000004` / usr_4  | Low risk, screened clear                          |
-| `somsak@huangjao.dev` | Doctor                                            |
-| `kanya@huangjao.dev`  | Doctor                                            |
-
-Local changes (session, submitted assessments, onboarding) persist to `localStorage`
-under `huangjao.mock.v1`. Clear that key — or call `resetMockStore()` — to get back to
-the seed state. Seed data itself is never copied into storage, so editing `seed.ts` takes
-effect without users having to clear anything.
-
-The mock deliberately reproduces the real rules rather than returning canned values: risk
-scoring runs through the actual `src/lib/assessment/engine.ts`, and the doctor's patient
-filters use the same four funnel predicates as the original backend. What the demo shows
-is what the backend should do.
+1. **UI never imports `rest/`, `mock/` or `transaction/` directly** — only `hooks/`.
+2. Failures throw `ApiError { status, message }`.
+3. `types.ts` is hand-written — there is no codegen step to re-run.
 
 ## The transaction API (the only real integration)
 
 LEXTECH's `POST /v1/interactions` accepts a completed assessment. It is a one-way
 event sink: it returns `{ accepted: true }` and **no risk level**, so the frontend
-scores the survey itself and sends `total_score` along. Everything else —
-sign-in, the doctor portal, the patient list — has no endpoint yet and runs on
-the mock. See the commented `PENDING_ENDPOINTS` in `src/lib/api/rest/endpoints.ts`.
+scores the survey itself and sends `total_score` along.
+
+Set `NEXT_PUBLIC_API_URL` **and** `NEXT_PUBLIC_CKP_API_KEY` to transmit. Leave either
+empty and the payload is built and logged to the console instead — the JSON is exactly
+what would be sent, so the wire format can be checked without a live key. A failed send
+is logged and swallowed on purpose: the health worker has the result either way.
 
 The questionnaire in `src/lib/assessment/config.ts` is built **from the spec's own
 field table**: six questions, ids `q01`-`q06`, scored 3/3/1/1/1/1. A question id
@@ -110,10 +99,9 @@ needs no mapping table. Keep it that way — if the two ever diverge, add the
 mapping in `payload.ts` rather than renaming questions out of step with the spec.
 
 The three questions the payload has no slot for (chronic low-grade fever, a
-household TB contact, seven risk factors) were dropped. **Their Thai and English
-copy is preserved under `assessment.questionsArchived` in `messages/*.json`** —
-this repo has no git history, so that archive is the only copy. Restore from
-there if LEXTECH widens the payload.
+household TB contact, seven risk factors) were dropped. **Their copy is preserved
+under `assessment.questionsArchived` in `messages/*.json`** — restore from there if
+LEXTECH widens the payload.
 
 Two things still to confirm with LEXTECH:
 
@@ -128,15 +116,14 @@ Two things still to confirm with LEXTECH:
 
 1. **Next.js 16, not 14/15.** Check `node_modules/next/dist/docs/` before writing
    framework code. `cookies()`, `headers()`, `params`, `searchParams` are Promises.
-2. **Auth guards are client-side** (`(main)/layout.tsx`, `(doctor)/layout.tsx`). They
-   decide which screen to show; they are not a security boundary — the backend enforces
-   access on its own endpoints.
-3. **Never read `localStorage` during render.** `src/lib/api/mock/store.ts` is only safe
-   inside a React Query `queryFn` or an event handler. Reading it in a component body
-   causes a hydration mismatch.
-4. `useSession` stores only _which kind_ of actor is signed in (user vs doctor). Profiles
-   always come from the API. Without it, a signed-in doctor on a patient route is
-   indistinguishable from a signed-out visitor (both 401 on `/me`).
+2. **The Isan strings for the survey screens are still Thai.** `messages/th-x-isan.json`
+   was translated before the survey cut; the keys added since carry Thai copy until a
+   translator does the dialect pass: `assessment.greeting`, `assessment.respondent`,
+   `assessment.riskGroups`, `assessment.result.age`, `assessment.result.recommendationTitle`,
+   `assessment.result.nextPerson`, `validation.ageInvalid`.
+3. **`NEXT_PUBLIC_*` is inlined at build time.** Changing an env var on Vercel needs a
+   redeploy, not a restart. The API key is readable in DevTools — fine for a demo key;
+   a production key belongs behind a proxy.
 
 ## Conventions
 
@@ -161,9 +148,10 @@ Write this code as a senior system designer would review it:
   consistent spacing (Tailwind scale, not arbitrary px), proper loading/empty/error states
   for every query, `sonner` toasts for mutation feedback. Don't ship a page with only a
   happy path.
-- Run `pnpm typecheck && pnpm lint && pnpm format:check` before considering a change done.
+- Run `pnpm typecheck && pnpm lint && pnpm format` before considering a change done.
 
 ## Local dev
 
-- `pnpm install && pnpm dev` — works with no `.env` at all (mock mode).
-- `cp .env.example .env` and set `NEXT_PUBLIC_API_URL` to point at a real backend.
+- `pnpm install && pnpm dev` — works with no `.env` at all (payload logged, not sent).
+- `cp .env.example .env` and set `NEXT_PUBLIC_API_URL` + `NEXT_PUBLIC_CKP_API_KEY` to
+  transmit; `NEXT_PUBLIC_HOSPITAL_PHONE` for the call button on a medium/high result.

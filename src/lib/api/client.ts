@@ -1,14 +1,14 @@
 /**
  * The single seam between this frontend and the outside world.
  *
- * The app runs on mock data (src/lib/api/mock/) — that is still the only
- * source for sign-in, the doctor portal and the patient list, because the
- * transaction spec covers none of them.
+ * The questionnaire and its scoring live in this bundle (src/lib/assessment/),
+ * so the "mock" client is the real thing for everything except transmission.
  *
- * What IS specified is the outbound transaction: when a user finishes the
- * assessment, the completed survey goes to LEXTECH. Set both env vars below to
- * turn that on; leave either unset and the payload is built and logged instead
- * of sent, so the exact JSON can be inspected without a live key.
+ * What crosses the wire is the outbound transaction: when the health worker
+ * finishes a screening, the completed survey goes to LEXTECH. Set both env
+ * vars below to turn that on; leave either unset and the payload is built and
+ * logged instead of sent, so the exact JSON can be inspected without a live
+ * key.
  *
  * UI code must never import from ./rest, ./mock or ./transaction directly.
  * Go through ./hooks, which go through here.

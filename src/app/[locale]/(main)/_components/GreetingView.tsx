@@ -1,28 +1,22 @@
-import { ArrowLeft, Bot, ShieldCheck, User } from "lucide-react";
+import { ClipboardList, ShieldCheck, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useRouter } from "@/i18n/navigation";
 
-export function IntroView({ onStart }: { onStart: () => void }) {
-  const t = useTranslations("assessment.intro");
-  const router = useRouter();
+/**
+ * First screen. Addresses the health worker who will do the screening, not
+ * the person being screened — that person never touches the phone.
+ */
+export function GreetingView({ onStart }: { onStart: () => void }) {
+  const t = useTranslations("assessment.greeting");
 
   const features = [
-    { Icon: ShieldCheck, text: t("bullet1") },
-    { Icon: Bot, text: t("bullet2") },
-    { Icon: User, text: t("bullet3") },
+    { Icon: ClipboardList, text: t("bullet1") },
+    { Icon: ShieldCheck, text: t("bullet2") },
+    { Icon: Users, text: t("bullet3") },
   ];
 
   return (
     <div className="flex min-h-full flex-col px-5 pt-5 pb-8">
-      <button
-        type="button"
-        onClick={() => router.push("/")}
-        className="text-font-cl1 active:bg-bg4 flex size-9 items-center justify-center rounded-full transition-colors"
-      >
-        <ArrowLeft className="size-5" />
-      </button>
-
       <h1 className="text-font-cl1 mt-4 text-2xl leading-snug font-bold">{t("title")}</h1>
       <p className="text-font-cl2 mt-2 text-sm leading-relaxed">{t("description")}</p>
 
@@ -32,13 +26,7 @@ export function IntroView({ onStart }: { onStart: () => void }) {
               variant than the 208px box needs. Not `priority`: it sits below the
               heading and off-screen on a phone, so preloading it would compete
               with the actual LCP element. */}
-          <Image
-            src="/ai_boi.png"
-            alt={t("title")}
-            fill
-            sizes="208px"
-            className="object-contain p-3"
-          />
+          <Image src="/ai_boi.png" alt="" fill sizes="208px" className="object-contain p-3" />
         </div>
       </div>
 

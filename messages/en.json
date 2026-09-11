@@ -1,302 +1,62 @@
 {
   "common": {
     "appName": "Huangjao",
-    "language": "Language",
-    "save": "Save",
-    "next": "Next",
-    "back": "Back",
-    "logout": "Log out",
-    "loading": "Loading...",
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "featureUnavailable": "This feature isn't available yet",
-    "error": "Something went wrong. Please try again."
+    "language": "Language"
   },
-  "auth": {
-    "login": {
-      "title": "Welcome back!",
-      "subtitle": "Log in to continue",
-      "email": "Email",
-      "emailPlaceholder": "example@gmail.com",
-      "password": "Password",
-      "passwordPlaceholder": "Enter your password",
-      "submit": "Log in",
-      "submitting": "Logging in...",
-      "noAccount": "Don't have an account?",
-      "register": "Register",
-      "success": "Logged in successfully",
-      "actorUser": "User",
-      "actorDoctor": "Doctor",
-      "titleDoctor": "Sign in for doctors",
-      "forgotPassword": "Forgot password?",
-      "doctorAccountNotice": "Doctor accounts are issued by the hospital. If you can't sign in, please contact your administrator.",
-      "comingSoon": "This feature isn't available yet",
-      "identifier": "Phone or email",
-      "identifierPlaceholder": "08xxxxxxxx or example@gmail.com",
-      "methodPassword": "Password",
-      "methodPin": "PIN",
-      "pinLabel": "6-digit PIN",
-      "pinPlaceholder": "Enter your PIN",
-      "pinStepTitle": "Enter your PIN",
-      "pinStepSubtitle": "Enter your 6-digit PIN to sign in"
+  "validation": {
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "genderRequired": "Please select a gender",
+    "ageInvalid": "Enter an age between 0 and 120"
+  },
+  "assessment": {
+    "greeting": {
+      "title": "Welcome, health volunteers and health-centre staff",
+      "description": "Use this form to screen people in your area for TB risk. It takes about two minutes per person.",
+      "bullet1": "You fill it in on the person's behalf",
+      "bullet2": "No sign-in — results go straight to the system",
+      "bullet3": "Screen several people back to back",
+      "start": "Start screening"
     },
-    "register": {
-      "title": "Register",
-      "prefix": "Title",
-      "prefixPlaceholder": "Select title",
-      "prefixOptions": {
-        "mr": "Mr.",
-        "ms": "Ms.",
-        "mrs": "Mrs.",
-        "master": "Master",
-        "miss": "Miss"
-      },
+    "respondent": {
+      "step": "Person being screened",
+      "title": "About the person being screened",
+      "subtitle": "Fill this in for the person in front of you",
       "firstName": "First name",
-      "firstNamePlaceholder": "Enter your first name",
+      "firstNamePlaceholder": "Enter first name",
       "lastName": "Last name",
-      "lastNamePlaceholder": "Enter your last name",
-      "email": "Email",
-      "emailPlaceholder": "example@gmail.com",
-      "password": "Password",
-      "passwordPlaceholder": "At least 8 characters",
-      "phone": "Phone number",
-      "phonePlaceholder": "081-234-5678",
-      "idCard": "National ID (optional)",
-      "idCardPlaceholder": "1-2345-67890-12-3",
-      "address": "Address (optional)",
-      "addressPlaceholder": "Your address",
-      "submit": "Create account",
-      "submitting": "Creating account...",
-      "haveAccount": "Already have an account?",
-      "login": "Log in",
-      "success": "Account created",
-      "otp": {
-        "title": "Verify your phone",
-        "subtitle": "Enter the 6-digit code sent to {phone}",
-        "sending": "Sending code...",
-        "verify": "Verify",
-        "verifying": "Verifying...",
-        "resend": "Resend code",
-        "back": "Back",
-        "demoHint": "OTP (demo): {code}",
-        "sendFailed": "Couldn't send the code. Please try again."
-      },
-      "pin": {
-        "title": "Set your PIN",
-        "subtitle": "Create a 6-digit PIN for quick sign-in.",
-        "confirmTitle": "Confirm your PIN",
-        "confirmSubtitle": "Enter your PIN again to confirm.",
-        "back": "Back"
-      },
+      "lastNamePlaceholder": "Enter last name",
       "gender": "Gender",
-      "genderPlaceholder": "Select gender",
       "genderOptions": {
         "male": "Male",
         "female": "Female",
         "other": "Other"
       },
-      "dateOfBirth": "Date of birth"
-    }
-  },
-  "nav": {
-    "home": "Home",
-    "tips": "Tips",
-    "chatbot": "AI Chatbot",
-    "tracking": "Tracking",
-    "profile": "Profile"
-  },
-  "tips": {
-    "title": "Health Tips",
-    "categories": {
-      "understanding": {
-        "title": "Understanding TB",
-        "subtitle": "Learn about tuberculosis and how it spreads",
-        "body": [
-          {
-            "text": "Tuberculosis (TB): Know It, Prevent It\nWhat is TB?\nTB is a bacterial infectious disease spread through the air via coughing, sneezing, or speaking of an infected person. It is most commonly found in the lungs but can affect other parts of the body as well."
-          },
-          {
-            "text": "How does TB spread?\nTB bacteria spread through tiny droplets in the air from the coughing or sneezing of an infected person.\nIt does not spread through sharing a glass or drinking from the same cup."
-          },
-          {
-            "text": "Treatment\nTB is curable if medication is taken continuously as prescribed for 6–9 months, and patients should not stop taking medication on their own, as it can lead to drug resistance and make treatment more difficult."
-          },
-          {
-            "text": "If you have a cough lasting more than 2 weeks or suspect you may have TB, see a doctor promptly for examination and treatment."
-          }
-        ]
+      "age": "Age",
+      "agePlaceholder": "e.g. 45",
+      "ageUnit": "yrs"
+    },
+    "riskGroups": {
+      "step": "Risk group",
+      "question": "Which risk group does this person belong to?",
+      "options": {
+        "rg01": "Household, workplace or school contact of a TB patient",
+        "rg02": "Living with HIV / AIDS patient attending care",
+        "rg03": "Older adult who is homebound or bedridden",
+        "rg04": "Chronic disease, dark-green to black tier (diabetes / hypertension / COPD / stroke / cancer)",
+        "rg05": "Migrant worker",
+        "rg06": "Currently or formerly incarcerated",
+        "rg07": "Other, e.g. alcohol or drug dependence, psychiatric illness, disability, malnutrition, immunosuppressive treatment"
       },
-      "nutrition": {
-        "title": "Nutrition for Recovery",
-        "subtitle": "Eat well to strengthen your immune system.",
-        "body": [
-          {
-            "text": "Nutrition for Tuberculosis (TB) Patients"
-          },
-          {
-            "heading": "What to eat:",
-            "tone": "good",
-            "text": "All 5 food groups, focusing on protein eggs, fish, milk, and lean meats\nVegetables and fruits high in vitamins\nSoft, easy-to-digest foods if feeling fatigued or having no appetite\nDrink plenty of water\nSplit into small, frequent meals if unable to eat much at once"
-          },
-          {
-            "heading": "What to avoid:",
-            "tone": "avoid",
-            "text": "Alcoholic beverages\nSmoking"
-          },
-          {
-            "text": "Take medication as prescribed by your doctor consistently, alongside good nutrition, to help speed up recovery."
-          }
-        ]
-      },
-      "exercise": {
-        "title": "Exercise & Rest",
-        "subtitle": "Balance activity and rest for faster recovery.",
-        "body": [
-          {
-            "heading": "Recommended",
-            "tone": "good",
-            "text": "Get enough sleep and rest. Do light exercise based on your physical condition. Once your symptoms improve, exercise regularly to strengthen your body."
-          },
-          {
-            "text": "Getting sufficient rest combined with continuous medication will make your treatment more effective."
-          }
-        ]
-      },
-      "stress": {
-        "title": "Managing Stress",
-        "subtitle": "Take care of your mental health during treatment.",
-        "body": [
-          {
-            "text": "Simple ways to care for your mind:\nTalk to someone you trust or the medical team when you feel anxious.\nGet enough rest, do light exercise, and engage in relaxing activities such as listening to music, reading books, or practicing deep breathing."
-          },
-          {
-            "text": "If you experience persistent stress, anxiety, or sadness that disrupts your daily life, you should consult a doctor or a mental health professional for proper advice and care."
-          }
-        ]
+      "short": {
+        "rg01": "TB contact",
+        "rg02": "HIV / AIDS",
+        "rg03": "Homebound elderly",
+        "rg04": "Chronic disease",
+        "rg05": "Migrant worker",
+        "rg06": "Incarcerated",
+        "rg07": "Other"
       }
-    }
-  },
-  "validation": {
-    "firstNameRequired": "First name is required",
-    "lastNameRequired": "Last name is required",
-    "emailInvalid": "Invalid email address",
-    "passwordMin": "Password must be at least 8 characters",
-    "passwordRequired": "Password is required",
-    "phoneInvalid": "Phone must be 10 digits starting with 0",
-    "idCardInvalid": "ID card must be 13 digits",
-    "hospitalNumberInvalid": "Hospital number must be 8–13 digits",
-    "prefixRequired": "Please select a title",
-    "otpInvalid": "Incorrect code",
-    "pinInvalid": "PIN must be 6 digits",
-    "pinMismatch": "PINs do not match",
-    "identifierRequired": "Please enter your phone or email",
-    "credentialRequired": "Please enter your password or PIN",
-    "genderRequired": "Please select a gender",
-    "dateOfBirthInvalid": "Please enter a valid date of birth"
-  },
-  "dashboard": {
-    "greeting": {
-      "morning": "Good morning",
-      "afternoon": "Good afternoon",
-      "evening": "Good evening",
-      "night": "Good night"
-    },
-    "tagline": "Let's take care of your health today",
-    "overview": "Today's overview",
-    "healthStatus": "Health status: good",
-    "healthStatusSubtitle": "Keep it up!",
-    "latestAssessment": "Latest assessment",
-    "noAssessment": "No data yet",
-    "aiInfo": "AI insights",
-    "aiInfoSubtitle": "No severe symptoms detected",
-    "actions": "Health actions",
-    "assessment": "Symptom assessment",
-    "assessmentSubtitle": "Check your symptoms",
-    "dailyLog": "Daily health log",
-    "dailyLogSubtitle": "Check in on your health in a few quick steps",
-    "healthTips": "Health tips for you",
-    "healthTipsHint": "Drink enough water and get plenty of rest"
-  },
-  "doctor": {
-    "greeting": "Hello,",
-    "overview": "Overview",
-    "logout": "Log out",
-    "notifications": "Notifications",
-    "nav": {
-      "dashboard": "Dashboard",
-      "patients": "Patients",
-      "appointments": "Appointments",
-      "chat": "Messages",
-      "profile": "Profile"
-    },
-    "cards": {
-      "current": "Patients in treatment",
-      "highRisk": "High-risk patients",
-      "waitingResult": "Patients awaiting results"
-    },
-    "patientsOverview": "Patient overview",
-    "videos": {
-      "title": "Medication videos to review ({count})",
-      "seeAll": "See all",
-      "patientName": "Mr. Somchai Jaidee"
-    },
-    "patients": {
-      "title": "All patients",
-      "back": "Back",
-      "searchPlaceholder": "Search name / HN",
-      "filterLabel": "Filter",
-      "checkinPrefix": "Checked in",
-      "empty": "No patients match these filters",
-      "filters": {
-        "all": "All",
-        "high_risk": "High risk",
-        "active": "In treatment",
-        "waiting_result": "Awaiting results"
-      },
-      "columns": {
-        "name": "Name",
-        "hn": "HN",
-        "type": "Type",
-        "status": "Status"
-      }
-    },
-    "status": {
-      "active": "In treatment",
-      "waiting_result": "Awaiting results",
-      "completed": "Completed",
-      "high_risk": "High risk",
-      "unknown": "Unspecified"
-    }
-  },
-  "riskLevel": {
-    "low": "Low risk",
-    "medium": "Medium risk",
-    "high": "High risk"
-  },
-  "profile": {
-    "title": "My profile",
-    "roleLabels": {
-      "patient": "Patient",
-      "non_patient": "User",
-      "admin": "Admin"
-    },
-    "personalInfo": "Personal information",
-    "email": "Email",
-    "phone": "Phone number",
-    "idCard": "National ID",
-    "address": "Address",
-    "notProvided": "-",
-    "logout": "Log out"
-  },
-  "assessment": {
-    "title": "TB Screening Assessment",
-    "intro": {
-      "title": "Check your symptoms with AI",
-      "description": "Answer a few short questions for a preliminary TB risk assessment",
-      "bullet1": "Your information stays private",
-      "bullet2": "Processed by an AI-assisted model",
-      "bullet3": "Personalized results",
-      "start": "Start assessment"
     },
     "pages": {
       "page1": {
@@ -368,7 +128,6 @@
       }
     },
     "wizard": {
-      "back": "Back",
       "next": "Next",
       "viewResults": "View results",
       "submitting": "Processing...",
@@ -376,69 +135,15 @@
     },
     "result": {
       "title": "Assessment result",
-      "scoreLabel": "Total score",
-      "save": "Save result",
-      "saving": "Saving...",
-      "saved": "Result saved",
-      "saveSuccess": "Assessment result saved",
-      "autoSaved": "This result was saved automatically for you.",
-      "backHome": "Back to home",
       "riskTitle": {
         "low": "Low risk",
         "high": "High risk",
         "medium": "Medium risk"
       },
-      "recommendedSteps": "Recommended steps for you",
-      "aiInsight": {
-        "title": "AI Insight",
-        "low": "From your reported symptoms, no signs of TB risk were found. However, if you start to have a cough lasting 2 weeks or more, a low fever in the evenings, or weight loss, please come back and retake the risk assessment.",
-        "medium": "Your reported symptoms fall within the medium-risk range. We recommend starting a daily symptom log to track changes, and consulting a doctor via Telemedicine for initial advice on self-care and preventing the spread of infection."
-      },
-      "mediumActions": {
-        "stepTitle": "1. Get further testing",
-        "telemedicine": "Telemedicine",
-        "telemedicineSub": "Video call a doctor for an initial consultation — convenient and quick",
-        "onsite": "Book a hospital visit",
-        "onsiteSub": "Reserve ahead for a detailed examination at the hospital"
-      },
-      "queueActions": {
-        "nextStepsTitle": "Next steps",
-        "step1": "We'll send your information to the hospital to schedule a date and time",
-        "step2": "Staff will contact you to confirm the date, time, and type of test",
-        "getQueue": "Get further testing",
-        "callHospital": "Call the hospital"
-      },
-      "lowRiskActions": {
-        "hygiene": "Health & hygiene tips",
-        "hygieneSub": "Read articles and advice on taking care of your health",
-        "dailyTracking": "Track your symptoms daily",
-        "dailyTrackingSub": "Complete a daily symptom check",
-        "recommended": "Recommended",
-        "retake": "Retake the assessment",
-        "retakeSub": "If your symptoms change",
-        "aiChatbot": "Ask the AI chatbot",
-        "aiChatbotSub": "Get answers to your questions any time, 24/7"
-      },
-      "highRiskActions": {
-        "step1Title": "Get further testing",
-        "bookHospital": "Book a hospital visit",
-        "bookHospitalSub": "Choose a date and time that works for you",
-        "step2Title": "Talk to a doctor",
-        "telemedicine": "Telemedicine",
-        "telemedicineSub": "Hear your results online via video call with a doctor",
-        "atHospital": "Get results at the hospital",
-        "atHospitalSub": "Hear your results in person at the hospital"
-      },
-      "mediumRiskActions": {
-        "step1Title": "Get further testing",
-        "telemedicine": "Telemedicine",
-        "telemedicineSub": "Book a video call with a doctor for an initial consultation — convenient and quick",
-        "bookHospital": "Book a hospital visit",
-        "bookHospitalSub": "Book ahead for a detailed evaluation at the hospital",
-        "step2Title": "Keep tracking your symptoms",
-        "trackingHint": "Complete a daily symptom check so the system can track your symptoms and re-assess your risk",
-        "startTracking": "Start tracking symptoms"
-      }
+      "age": "{age} yrs",
+      "recommendationTitle": "Advice for the person screened",
+      "callHospital": "Call the hospital",
+      "nextPerson": "Screen the next person"
     },
     "questionsArchived": {
       "q05": {
@@ -476,25 +181,6 @@
       "page4": {
         "title": "Risk factors"
       }
-    }
-  },
-  "onboarding": {
-    "role": {
-      "title": "What best describes you?",
-      "subtitle": "This helps us tailor your care experience to your needs.",
-      "nonPatientTitle": "I have not been diagnosed with TB",
-      "nonPatientSubtitle": "For prevention and early detection",
-      "patientTitle": "I have been diagnosed with TB",
-      "patientSubtitle": "For treatment and recovery tracking",
-      "hint": "You can change this later in settings."
-    },
-    "hospitalNumber": {
-      "title": "Enter your Hospital Number (HN)",
-      "subtitle": "To link your treatment records with the hospital.",
-      "label": "HN",
-      "placeholder": "Enter your HN",
-      "submit": "Link account",
-      "submitting": "Linking..."
     }
   }
 }
