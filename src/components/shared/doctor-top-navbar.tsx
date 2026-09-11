@@ -8,6 +8,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useLogout } from "@/lib/api/hooks/auth";
 import { useSession } from "@/lib/api/session";
 import { unimplemetned } from "@/components/shared/bottom-nav";
+import { LocaleToggle } from "@/components/shared/locale-toggle";
 
 /**
  * Slim top bar shown across the doctor portal (app chrome). Holds the
@@ -44,6 +45,7 @@ export function DoctorTopNavbar() {
         <span className="text-base font-semibold tracking-tight">{tCommon("appName")}</span>
       </span>
       <div className="flex flex-1 items-center justify-end gap-1">
+        <LocaleToggle />
         <button
           type="button"
           onClick={unimplemetned(tCommon("featureUnavailable"))}
