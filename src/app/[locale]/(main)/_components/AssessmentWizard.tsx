@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type { ClientPage } from "@/lib/assessment/config";
 import { computeVerdict } from "@/lib/assessment/engine";
 import type { RiskGroupId } from "@/lib/assessment/risk-groups";
+import { rememberAreas } from "@/lib/address/recent";
 import {
   clearWizardSession,
   readWizardSession,
@@ -59,7 +60,7 @@ type Phase = "greeting" | "respondent" | "riskGroup" | "quiz" | "submitting" | "
 type WizardState = {
   phase: Phase;
   respondent: Respondent | null;
-  riskGroup: RiskGroupId | null;
+  riskGroups: RiskGroupId[];
   quiz: QuizState;
   result: AssessmentResult | null;
 };
@@ -84,7 +85,7 @@ function restore(saved: WizardSnapshot | null, pages: ClientPage[]): WizardState
     return {
       phase: "greeting",
       respondent: null,
-      riskGroup: null,
+      riskGroups: [],
       quiz: { pageIdx: 0, answers: {} },
       result: null,
     };
@@ -119,13 +120,13 @@ export function AssessmentWizard({ pages }: Props) {
 
   const [phase, setPhase] = useState<Phase>(initial.phase);
   const [respondent, setRespondent] = useState(initial.respondent);
-  const [riskGroup, setRiskGroup] = useState(initial.riskGroup);
+  const [riskGroups, setRiskGroups] = useState(initial.riskGroups);
   const [quiz, dispatch] = useReducer(quizReducer, initial.quiz);
   const [result, setResult] = useState(initial.result);
 
   useEffect(() => {
-    writeWizardSession({ phase, respondent, riskGroup, quiz, result });
-  }, [phase, respondent, riskGroup, quiz, result]);
+    writeWizardSession({ phase, respondent, riskGroups, quiz, result });
+  }, [phase, respondent, riskGroups, quiz, result]);
 
   const totalSteps = LEAD_STEPS + pages.length;
   const currentPage = pages[quiz.pageIdx]!;
@@ -142,7 +143,14 @@ export function AssessmentWizard({ pages }: Props) {
     setPhase("submitting");
     try {
       const answers = toAnswerList(quiz.answers);
-      setResult(await submitMutation.mutateAsync({ respondent, answers }));
+      setResult(await submitMutation.mutateAsync({ respondent, riskGroups, answers }));
+      // Only once the screening has gone through, so an abandoned form does
+      // not push its areas to the top of the next worker's shortlist.
+      rememberAreas({
+        province: respondent.provinceId,
+        district: respondent.districtId,
+        subDistrict: respondent.subDistrictId,
+      });
       setPhase("result");
     } catch {
       toast.error(t("wizard.incomplete"));
@@ -156,7 +164,7 @@ export function AssessmentWizard({ pages }: Props) {
     clearWizardSession();
     dispatch({ type: "RESET" });
     setResult(null);
-    setRiskGroup(null);
+    setRiskGroups([]);
     setRespondent(null);
     setPhase("respondent");
   }
@@ -194,11 +202,11 @@ export function AssessmentWizard({ pages }: Props) {
         onBack={() => setPhase("respondent")}
         cta={{
           label: t("wizard.next"),
-          disabled: riskGroup === null,
+          disabled: riskGroups.length === 0,
           onClick: () => setPhase("quiz"),
         }}
       >
-        <RiskGroupView selected={riskGroup} onSelect={setRiskGroup} />
+        <RiskGroupView selected={riskGroups} onChange={setRiskGroups} />
       </StepShell>
     );
   }
@@ -212,12 +220,12 @@ export function AssessmentWizard({ pages }: Props) {
     );
   }
 
-  if (phase === "result" && result && respondent && riskGroup) {
+  if (phase === "result" && result && respondent) {
     return (
       <ResultView
         result={result}
         respondent={respondent}
-        riskGroup={riskGroup}
+        riskGroups={riskGroups}
         onNext={handleNextPerson}
       />
     );

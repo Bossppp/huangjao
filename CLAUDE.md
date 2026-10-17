@@ -22,7 +22,7 @@ reference for anything that needs restoring.
 ## Stack
 
 - Next.js 16, React 19, TypeScript, Tailwind v4
-- shadcn/ui (Nova preset: Radix + Lucide icons) — only `input`, `label`, `sonner` remain
+- shadcn/ui (Nova preset: Radix + Lucide icons) — only `input`, `label`, `popover`, `sonner` remain
 - TanStack Query v5 for the two API calls — there is no tRPC here
 - Zod v4 — **pinned to `4.0.17`**, do not bump without checking `@hookform/resolvers`
   compatibility (newer zod 4.x minor versions break its types)
@@ -42,12 +42,13 @@ greeting → respondent → riskGroup → quiz (2 pages × 3 questions) → subm
 ```
 
 - **greeting** addresses the health worker, not the person being screened.
-- **respondent** collects first name, last name, gender, age — exactly the payload
-  fields the transaction needs beyond the answers. Age is asked outright, not derived
-  from a birth date.
-- **riskGroup** is a seven-option single choice (`src/lib/assessment/risk-groups.ts`).
-  **Screen-only**: the payload has no field for it, so it is kept in wizard state and
-  never sent. When LEXTECH adds a slot, map it in `payload.ts`.
+- **respondent** collects name, gender, age (sent today), plus mobile number and
+  address (house no., หมู่, province → district → sub-district) that are collected ahead
+  of the payload gaining fields for them. Age is asked outright, not derived from a
+  birth date.
+- **riskGroup** is a multi-select (`src/lib/assessment/risk-groups.ts`): seven groups
+  plus `rg08` "none of these", which locks out the others and vice versa (disabled,
+  not auto-unticked). Not sent yet.
 - **result** has no way back into the questions — the transaction has already gone. Its
   one exit, "screen the next person", returns to `respondent`, not the greeting.
 
@@ -59,6 +60,23 @@ The wizard mirrors its state to `sessionStorage` (`src/lib/assessment/wizard-ses
 (the locale is the root URL segment, so `/` → `/isan` rebuilds the whole tree). It is
 tab-scoped, gone when the tab closes, and cleared the moment "screen the next person" is
 tapped. Nothing else is persisted; each person screened is a one-off.
+
+## Address data
+
+`src/lib/address/thai-address.json` holds every province, district and sub-district
+(id, Thai and English name), built by `scripts/build-thai-address.mjs` from a checkout of
+[kongvut/thai-province-data](https://github.com/kongvut/thai-province-data) (MIT). It is
+lazy-loaded on first use, so it is not in the first bundle. Re-run the script when the
+dataset publishes boundary changes; prettier ignores the file on purpose.
+
+The pickers are cascading (`AddressPicker.tsx`): a level stays disabled until the one
+above is picked, and changing a level clears everything below it. Sub-district names
+repeat across districts (795 names are shared), which is why it is not one search box.
+
+Each picker offers "recent" picks from `localStorage` (`huangjao.recentAreas.v1`, 3 per
+level, written only after a successful submit). Only area ids are stored — never a name,
+phone or house number — because no client-side store is safer than another without a
+backend; the defence is keeping nothing worth reading.
 
 ## The API seam
 
@@ -90,6 +108,12 @@ Rules:
 LEXTECH's `POST /v1/interactions` accepts a completed assessment. It is a one-way
 event sink: it returns `{ accepted: true }` and **no risk level**, so the frontend
 scores the survey itself and sends `total_score` along.
+
+Every submit also logs a **preview** (`[transaction] preview — fields pending OSD spec`)
+of the payload with the fields OSD is adding: `phone`, `house_no`, `moo`,
+`sub_district`, `district`, `province` (Thai names), `risk_groups` (ids; `["rg08"]` for
+none). These names are provisional and **not sent** — `buildPendingFields` in
+`payload.ts` builds them; move them into `transactionPayloadSchema` when the spec lands.
 
 Set `NEXT_PUBLIC_API_URL` **and** `NEXT_PUBLIC_CKP_API_KEY` to transmit. Leave either
 empty and the payload is built and logged to the console instead — the JSON is exactly
@@ -124,7 +148,9 @@ Two things still to confirm with LEXTECH:
    was translated before the survey cut; the keys added since carry Thai copy until a
    translator does the dialect pass: `assessment.greeting`, `assessment.respondent`,
    `assessment.riskGroups`, `assessment.result.age`, `assessment.result.recommendationTitle`,
-   `assessment.result.nextPerson`, `validation.ageInvalid`.
+   `assessment.result.nextPerson`, `assessment.result.noRiskGroup`, and in `validation`:
+   `ageInvalid`, `phoneInvalid`, `houseNoRequired`, `provinceRequired`,
+   `districtRequired`, `subDistrictRequired`.
 3. **`NEXT_PUBLIC_*` is inlined at build time.** Changing an env var on Vercel needs a
    redeploy, not a restart. The API key is readable in DevTools — fine for a demo key;
    a production key belongs behind a proxy.

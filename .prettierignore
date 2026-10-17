@@ -2,3 +2,4 @@
 node_modules
 src/generated
 pnpm-lock.yaml
+src/lib/address/thai-address.json

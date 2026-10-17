@@ -20,7 +20,6 @@ const AssessmentWizard = dynamic(
   { ssr: false, loading: Spinner },
 );
 
-/** The whole app: one screening flow, starting at the greeting. */
 export default function SurveyPage() {
   const { data, isLoading } = useAssessmentPages();
   const pages = data?.pages ?? [];

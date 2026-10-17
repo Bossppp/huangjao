@@ -11,7 +11,9 @@ import { assessmentConfig, toClientPages } from "@/lib/assessment/config";
 import { computeVerdict } from "@/lib/assessment/engine";
 import type { Respondent } from "@/lib/validation/respondent";
 import type { ApiClient, AssessmentAnswer, SubmitInput } from "../types";
-import { buildTransactionEnvelope } from "../transaction/payload";
+import { loadThaiAddress } from "@/lib/address";
+import type { RiskGroupId } from "@/lib/assessment/risk-groups";
+import { buildPendingFields, buildTransactionEnvelope } from "../transaction/payload";
 
 /** Enough delay for loading states to actually render. */
 const LATENCY_MS = 200;
@@ -31,6 +33,7 @@ function delay<T>(value: T): Promise<T> {
  */
 async function sendTransaction(
   respondent: Respondent,
+  riskGroups: RiskGroupId[],
   answers: AssessmentAnswer[],
   completedAt: Date,
 ): Promise<void> {
@@ -43,6 +46,15 @@ async function sendTransaction(
     console.error("[transaction] failed to build payload", error);
     return;
   }
+
+  // What the payload will look like once OSD's new fields land. Logged on
+  // every submit, key or no key; never part of what is sent. The address
+  // data is already loaded — the form could not have been filled without it.
+  const pending = buildPendingFields({ respondent, riskGroups, address: await loadThaiAddress() });
+  console.info(
+    "[transaction] preview — fields pending OSD spec (NOT sent):\n" +
+      JSON.stringify({ ...envelope.payload, ...pending }, null, 2),
+  );
 
   const { transactionSender } = await import("../client");
 
@@ -80,7 +92,7 @@ export function createMockClient(): ApiClient {
 
         // Built here rather than in the REST layer so the exact payload is
         // produced — and inspectable — whether or not a live key is configured.
-        await sendTransaction(input.respondent, input.answers, submittedAt);
+        await sendTransaction(input.respondent, input.riskGroups, input.answers, submittedAt);
 
         return delay({ ...verdict, submittedAt });
       },

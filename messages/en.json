@@ -7,7 +7,12 @@
     "firstNameRequired": "First name is required",
     "lastNameRequired": "Last name is required",
     "genderRequired": "Please select a gender",
-    "ageInvalid": "Enter an age between 0 and 120"
+    "ageInvalid": "Enter an age between 0 and 120",
+    "phoneInvalid": "Mobile number must be 10 digits starting with 0",
+    "houseNoRequired": "Enter a house number",
+    "provinceRequired": "Choose a province",
+    "districtRequired": "Choose a district",
+    "subDistrictRequired": "Choose a sub-district"
   },
   "assessment": {
     "greeting": {
@@ -34,7 +39,34 @@
       },
       "age": "Age",
       "agePlaceholder": "e.g. 45",
-      "ageUnit": "yrs"
+      "ageUnit": "yrs",
+      "personalSection": "Personal details",
+      "addressSection": "Address",
+      "phone": "Mobile number",
+      "phonePlaceholder": "08x-xxx-xxxx",
+      "houseNo": "House no.",
+      "houseNoPlaceholder": "e.g. 12/3",
+      "moo": "Village no.",
+      "mooPlaceholder": "e.g. 4",
+      "area": {
+        "province": "Province",
+        "provincePlaceholder": "Choose province",
+        "district": "District",
+        "districtPlaceholder": "Choose district",
+        "districtLocked": "Choose a province first",
+        "subDistrict": "Sub-district",
+        "subDistrictPlaceholder": "Choose sub-district",
+        "subDistrictLocked": "Choose a district first",
+        "search": "Search",
+        "recent": "Recent",
+        "noMatch": "No matches",
+        "allProvinces": "All provinces",
+        "allDistricts": "All districts in {province}",
+        "allSubDistricts": "All sub-districts",
+        "loading": "Loading areas...",
+        "loadFailed": "Couldn't load areas",
+        "retry": "Retry"
+      }
     },
     "riskGroups": {
       "step": "Risk group",
@@ -46,7 +78,8 @@
         "rg04": "Chronic disease, dark-green to black tier (diabetes / hypertension / COPD / stroke / cancer)",
         "rg05": "Migrant worker",
         "rg06": "Currently or formerly incarcerated",
-        "rg07": "Other, e.g. alcohol or drug dependence, psychiatric illness, disability, malnutrition, immunosuppressive treatment"
+        "rg07": "Other, e.g. alcohol or drug dependence, psychiatric illness, disability, malnutrition, immunosuppressive treatment",
+        "rg08": "None of these"
       },
       "short": {
         "rg01": "TB contact",
@@ -55,8 +88,11 @@
         "rg04": "Chronic disease",
         "rg05": "Migrant worker",
         "rg06": "Incarcerated",
-        "rg07": "Other"
-      }
+        "rg07": "Other",
+        "rg08": "No risk group"
+      },
+      "hint": "Choose all that apply",
+      "or": "or"
     },
     "pages": {
       "page1": {
@@ -143,7 +179,8 @@
       "age": "{age} yrs",
       "recommendationTitle": "Advice for the person screened",
       "callHospital": "Call the hospital",
-      "nextPerson": "Screen the next person"
+      "nextPerson": "Screen the next person",
+      "noRiskGroup": "No risk group"
     },
     "questionsArchived": {
       "q05": {

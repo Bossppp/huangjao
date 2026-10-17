@@ -1,7 +1,7 @@
 import { AlertTriangle, Check, Phone, Siren } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { RiskLevel } from "@/lib/assessment/config";
-import type { RiskGroupId } from "@/lib/assessment/risk-groups";
+import { NO_RISK_GROUP, type RiskGroupId } from "@/lib/assessment/risk-groups";
 import type { AssessmentResult } from "@/lib/api/types";
 import type { Respondent } from "@/lib/validation/respondent";
 
@@ -41,7 +41,7 @@ const BANNER: Record<
 type Props = {
   result: AssessmentResult;
   respondent: Respondent;
-  riskGroup: RiskGroupId;
+  riskGroups: RiskGroupId[];
   onNext: () => void;
 };
 
@@ -50,7 +50,7 @@ type Props = {
  * questions from here: the transaction has already gone, so re-answering
  * would only send a duplicate. The one exit is the next person.
  */
-export function ResultView({ result, respondent, riskGroup, onNext }: Props) {
+export function ResultView({ result, respondent, riskGroups, onNext }: Props) {
   const t = useTranslations("assessment");
   const tGender = useTranslations("assessment.respondent.genderOptions");
   const tGroup = useTranslations("assessment.riskGroups.short");
@@ -64,17 +64,29 @@ export function ResultView({ result, respondent, riskGroup, onNext }: Props) {
 
       {/* Whose result this is — the worker is screening several people in a
           row, and the name is two screens back by now. */}
-      <p className="text-font-cl2 flex flex-wrap items-center justify-center gap-2 text-xs">
-        <span className="text-font-cl1 font-semibold">
-          {respondent.firstName} {respondent.lastName}
-        </span>
-        <span>·</span>
-        <span>{tGender(respondent.gender)}</span>
-        <span>·</span>
-        <span>{t("result.age", { age: respondent.age })}</span>
-        <span>·</span>
-        <span>{tGroup(riskGroup)}</span>
-      </p>
+      <div className="text-font-cl2 flex flex-col items-center gap-1 text-xs">
+        <p className="flex flex-wrap items-center justify-center gap-2">
+          <span className="text-font-cl1 font-semibold">
+            {respondent.firstName} {respondent.lastName}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{tGender(respondent.gender)}</span>
+          <span aria-hidden="true">·</span>
+          <span>{t("result.age", { age: respondent.age })}</span>
+        </p>
+        <p className="flex flex-wrap items-center justify-center gap-x-2">
+          {riskGroups.includes(NO_RISK_GROUP) ? (
+            <span>{t("result.noRiskGroup")}</span>
+          ) : (
+            riskGroups.map((id, i) => (
+              <span key={id} className="flex items-center gap-2">
+                {i > 0 && <span aria-hidden="true">·</span>}
+                {tGroup(id)}
+              </span>
+            ))
+          )}
+        </p>
+      </div>
 
       <div className={b.card}>
         <div className="flex items-center gap-4">

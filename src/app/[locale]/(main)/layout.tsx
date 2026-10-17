@@ -1,23 +1,6 @@
 import type { ReactNode } from "react";
 import { CommonHeader } from "@/components/shared/common-header";
 
-/**
- * The app shell: header on top, the screening flow below.
- *
- * Height is pinned to the viewport (`h-svh`) rather than merely min-height, so
- * `main` scrolls inside the shell and the wizard's sticky action bar stays put.
- * With min-height the shell grows past the viewport and the bar — stuck to the
- * bottom of the *shell*, not the screen — scrolls out of sight.
- *
- * The phone frame starts at `sm` (640px), not `md`. That threshold matters: an
- * iPad mini in portrait is 744px, which is BELOW `md` (768px), so a md-based
- * rule would stretch the phone UI across the whole tablet. `sm` catches both
- * tablets while leaving every phone — up to a 440px iPhone Pro Max — full-width.
- *
- * The frame grows to fill the height but stops at `max-h-168`, so it never
- * overflows a short viewport (a phone held in landscape is only ~390px tall)
- * and never stretches absurdly tall on a big monitor.
- */
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
     <div className="bg-bg1 flex h-svh flex-col sm:items-center sm:justify-center sm:p-6">

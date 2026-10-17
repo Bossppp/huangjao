@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { assessmentConfig } from "@/lib/assessment/config";
+import type { ThaiAddress } from "@/lib/address";
+import type { RiskGroupId } from "@/lib/assessment/risk-groups";
 import type { Respondent } from "@/lib/validation/respondent";
 import type { AssessmentAnswer } from "../types";
 
@@ -104,4 +106,46 @@ export function buildTransactionEnvelope({
 
   // Fail loudly here rather than eating a 422 from the server.
   return transactionEnvelopeSchema.parse(envelope);
+}
+
+// =============================================================
+// Pending fields — collected, not yet sent
+// =============================================================
+//
+// OSD is adding these to the LEXTECH payload. Until the spec lands they are
+// built here and only logged (see sendTransaction in ../mock/client.ts), so
+// the shape can be agreed before anything is transmitted. The names are
+// provisional: when the spec arrives, move each field into
+// transactionPayloadSchema above under whatever name it ends up with.
+//
+// Areas go out as Thai names, whatever language the form was filled in.
+
+export type PendingPayloadFields = {
+  phone: string;
+  house_no: string;
+  moo: string;
+  sub_district: string;
+  district: string;
+  province: string;
+  risk_groups: RiskGroupId[];
+};
+
+export function buildPendingFields({
+  respondent,
+  riskGroups,
+  address,
+}: {
+  respondent: Respondent;
+  riskGroups: RiskGroupId[];
+  address: ThaiAddress;
+}): PendingPayloadFields {
+  return {
+    phone: respondent.phone,
+    house_no: respondent.houseNo,
+    moo: respondent.moo ?? "",
+    sub_district: address.subDistrict(respondent.subDistrictId)?.th ?? "",
+    district: address.district(respondent.districtId)?.th ?? "",
+    province: address.province(respondent.provinceId)?.th ?? "",
+    risk_groups: riskGroups,
+  };
 }

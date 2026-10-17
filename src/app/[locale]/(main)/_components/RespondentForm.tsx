@@ -2,10 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormField } from "@/components/shared/form-field";
+import { MaskedInput } from "@/components/shared/masked-input";
 import { Input } from "@/components/shadcn/input";
-import { GENDER_CODES, respondentSchema, type Respondent } from "@/lib/validation/respondent";
+import {
+  GENDER_CODES,
+  respondentSchema,
+  type Respondent,
+  type RespondentDraft,
+} from "@/lib/validation/respondent";
+import { AddressPicker } from "./AddressPicker";
 
 export const RESPONDENT_FORM_ID = "respondent-form";
 
@@ -19,8 +26,9 @@ type Props = {
 };
 
 /**
- * Who is being screened. Submitted by the StepShell's action button via the
- * form id, so the button can live in the shared chrome.
+ * Who is being screened, in two cards: the person, then where they live.
+ * Submitted by the StepShell's action button via the form id, so the button
+ * can live in the shared chrome.
  */
 export function RespondentForm({ defaultValues, onSubmit }: Props) {
   const t = useTranslations("assessment.respondent");
@@ -31,11 +39,19 @@ export function RespondentForm({ defaultValues, onSubmit }: Props) {
     register,
     control,
     handleSubmit,
-    formState: { errors },
-  } = useForm<Respondent>({
+    setValue,
+    formState: { errors, isSubmitted },
+  } = useForm<RespondentDraft, unknown, Respondent>({
     resolver: zodResolver(respondentSchema),
     defaultValues,
   });
+
+  const [provinceId, districtId, subDistrictId] = useWatch({
+    control,
+    name: ["provinceId", "districtId", "subDistrictId"],
+  });
+
+  const errorText = (message: string | undefined) => message && tValidation(message);
 
   return (
     <form id={RESPONDENT_FORM_ID} onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
@@ -44,12 +60,14 @@ export function RespondentForm({ defaultValues, onSubmit }: Props) {
         <p className="text-font-cl2 text-xs">{t("subtitle")}</p>
       </div>
 
-      <div className="bg-bg2 flex flex-col gap-4 rounded-xl p-5">
+      <section className="bg-bg2 flex flex-col gap-4 rounded-xl p-5">
+        <h2 className="text-font-cl1 text-sm font-semibold">{t("personalSection")}</h2>
+
         <FormField
           id="firstName"
           required
           label={t("firstName")}
-          error={errors.firstName?.message && tValidation(errors.firstName.message)}
+          error={errorText(errors.firstName?.message)}
         >
           <Input
             id="firstName"
@@ -65,7 +83,7 @@ export function RespondentForm({ defaultValues, onSubmit }: Props) {
           id="lastName"
           required
           label={t("lastName")}
-          error={errors.lastName?.message && tValidation(errors.lastName.message)}
+          error={errorText(errors.lastName?.message)}
         >
           <Input
             id="lastName"
@@ -124,7 +142,7 @@ export function RespondentForm({ defaultValues, onSubmit }: Props) {
           required
           label={t("age")}
           icon={<span className="text-sm">{t("ageUnit")}</span>}
-          error={errors.age?.message && tValidation(errors.age.message)}
+          error={errorText(errors.age?.message)}
         >
           <Input
             id="age"
@@ -137,7 +155,78 @@ export function RespondentForm({ defaultValues, onSubmit }: Props) {
             {...register("age", { valueAsNumber: true })}
           />
         </FormField>
-      </div>
+
+        <FormField id="phone" required label={t("phone")} error={errorText(errors.phone?.message)}>
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field }) => (
+              <MaskedInput
+                id="phone"
+                groups={[3, 3, 4]}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                autoComplete="off"
+                placeholder={t("phonePlaceholder")}
+                className={inputClassName}
+              />
+            )}
+          />
+        </FormField>
+      </section>
+
+      <section className="bg-bg2 flex flex-col gap-4 rounded-xl p-5">
+        <h2 className="text-font-cl1 text-sm font-semibold">{t("addressSection")}</h2>
+
+        <div className="grid grid-cols-2 gap-3">
+          <FormField
+            id="houseNo"
+            required
+            label={t("houseNo")}
+            error={errorText(errors.houseNo?.message)}
+          >
+            <Input
+              id="houseNo"
+              type="text"
+              autoComplete="off"
+              placeholder={t("houseNoPlaceholder")}
+              className={inputClassName}
+              {...register("houseNo")}
+            />
+          </FormField>
+          <FormField id="moo" label={t("moo")}>
+            <Input
+              id="moo"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder={t("mooPlaceholder")}
+              className={inputClassName}
+              {...register("moo")}
+            />
+          </FormField>
+        </div>
+
+        <AddressPicker
+          provinceId={provinceId}
+          districtId={districtId}
+          subDistrictId={subDistrictId}
+          onChange={(next) => {
+            // Re-validate as the worker fixes things, but only once they have
+            // tried to submit — no red text on a form they are still filling.
+            const options = { shouldValidate: isSubmitted };
+            setValue("provinceId", next.provinceId, options);
+            setValue("districtId", next.districtId, options);
+            setValue("subDistrictId", next.subDistrictId, options);
+          }}
+          errors={{
+            provinceId: errorText(errors.provinceId?.message),
+            districtId: errorText(errors.districtId?.message),
+            subDistrictId: errorText(errors.subDistrictId?.message),
+          }}
+        />
+      </section>
     </form>
   );
 }

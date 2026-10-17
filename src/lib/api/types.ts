@@ -7,6 +7,7 @@
  */
 
 import type { ClientPage } from "@/lib/assessment/config";
+import type { RiskGroupId } from "@/lib/assessment/risk-groups";
 import type { Respondent } from "@/lib/validation/respondent";
 
 export type RiskLevel = "low" | "medium" | "high";
@@ -24,7 +25,7 @@ export type AssessmentAnswer = {
 export type AnswersInput = { answers: AssessmentAnswer[] };
 
 /** A finished screening: who was screened plus what they answered. */
-export type SubmitInput = AnswersInput & { respondent: Respondent };
+export type SubmitInput = AnswersInput & { respondent: Respondent; riskGroups: RiskGroupId[] };
 
 export type AssessmentResult = AssessmentVerdict & {
   submittedAt: Date;

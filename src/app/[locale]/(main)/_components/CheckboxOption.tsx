@@ -1,7 +1,7 @@
-import { CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 const BASE_OPT =
-  "flex items-start gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-all active:scale-[0.98]";
+  "flex items-start gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100";
 
 function optionState(selected: boolean) {
   return selected
@@ -16,13 +16,22 @@ type Props = {
   selectedIds: string[];
   questionId: string;
   onAnswer: (questionId: string, optionIds: string[]) => void;
+  disabled?: boolean;
 };
 
 /**
  * Options whose id ends in `_none` act as an exclusive "none of the above" —
  * selecting it clears the rest, and vice versa.
  */
-export function CheckboxOption({ id, label, selected, selectedIds, questionId, onAnswer }: Props) {
+export function CheckboxOption({
+  id,
+  label,
+  selected,
+  selectedIds,
+  questionId,
+  onAnswer,
+  disabled,
+}: Props) {
   function toggle() {
     if (id.endsWith("_none")) {
       onAnswer(questionId, selected ? [] : [id]);
@@ -33,13 +42,20 @@ export function CheckboxOption({ id, label, selected, selectedIds, questionId, o
   }
 
   return (
-    <button type="button" onClick={toggle} className={`${BASE_OPT} ${optionState(selected)}`}>
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={selected}
+      onClick={toggle}
+      disabled={disabled}
+      className={`${BASE_OPT} ${optionState(selected)}`}
+    >
       <span
         className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
           selected ? "border-btn1 bg-btn1" : "border-border1/40"
         }`}
       >
-        {selected && <CheckCircle2 className="size-3.5 text-white" strokeWidth={3} />}
+        {selected && <Check className="size-3.5 text-white" strokeWidth={3} />}
       </span>
       <span className="leading-snug">{label}</span>
     </button>

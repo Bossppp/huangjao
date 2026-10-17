@@ -13,12 +13,13 @@ import { respondentSchema } from "@/lib/validation/respondent";
  * tab closes, which is the right lifetime for someone else's name and age.
  * The wizard clears it the moment a screening is finished with.
  */
-const KEY = "huangjao.survey.v1";
+// v2: respondent gained phone + address, risk group became a list.
+const KEY = "huangjao.survey.v2";
 
 const snapshotSchema = z.object({
   phase: z.enum(["greeting", "respondent", "riskGroup", "quiz", "submitting", "result"]),
   respondent: respondentSchema.nullable(),
-  riskGroup: z.enum(RISK_GROUP_IDS).nullable(),
+  riskGroups: z.array(z.enum(RISK_GROUP_IDS)),
   quiz: z.object({
     pageIdx: z.number().int().min(0),
     answers: z.record(z.string(), z.array(z.string())),
