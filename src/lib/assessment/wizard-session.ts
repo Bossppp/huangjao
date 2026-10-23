@@ -14,7 +14,9 @@ import { respondentSchema } from "@/lib/validation/respondent";
  * The wizard clears it the moment a screening is finished with.
  */
 // v2: respondent gained phone + address, risk group became a list.
-const KEY = "huangjao.survey.v2";
+// v3: risk groups renumbered (rg07/rg08 changed meaning), so a v2 snapshot
+// left in an open tab must not be read back.
+const KEY = "huangjao.survey.v3";
 
 const snapshotSchema = z.object({
   phase: z.enum(["greeting", "respondent", "riskGroup", "quiz", "submitting", "result"]),

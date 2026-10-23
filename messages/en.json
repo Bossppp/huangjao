@@ -72,24 +72,26 @@
       "step": "Risk group",
       "question": "Which risk group does this person belong to?",
       "options": {
+        "rg00": "None of these",
         "rg01": "Household, workplace or school contact of a TB patient",
         "rg02": "Living with HIV / AIDS patient attending care",
         "rg03": "Older adult who is homebound or bedridden",
         "rg04": "Chronic disease, dark-green to black tier (diabetes / hypertension / COPD / stroke / cancer)",
         "rg05": "Migrant worker",
         "rg06": "Currently or formerly incarcerated",
-        "rg07": "Other, e.g. alcohol or drug dependence, psychiatric illness, disability, malnutrition, immunosuppressive treatment",
-        "rg08": "None of these"
+        "rg07": "Village Health Volunteer / Public Health Staff",
+        "rg08": "Other, e.g. alcohol or drug dependence, psychiatric illness, disability, malnutrition, immunosuppressive treatment"
       },
       "short": {
+        "rg00": "No risk group",
         "rg01": "TB contact",
         "rg02": "HIV / AIDS",
         "rg03": "Homebound elderly",
         "rg04": "Chronic disease",
         "rg05": "Migrant worker",
         "rg06": "Incarcerated",
-        "rg07": "Other",
-        "rg08": "No risk group"
+        "rg07": "VHV / health worker",
+        "rg08": "Other"
       },
       "hint": "Choose all that apply",
       "or": "or"

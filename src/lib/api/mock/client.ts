@@ -13,7 +13,7 @@ import type { Respondent } from "@/lib/validation/respondent";
 import type { ApiClient, AssessmentAnswer, SubmitInput } from "../types";
 import { loadThaiAddress } from "@/lib/address";
 import type { RiskGroupId } from "@/lib/assessment/risk-groups";
-import { buildPendingFields, buildTransactionEnvelope } from "../transaction/payload";
+import { buildTransactionEnvelope } from "../transaction/payload";
 
 /** Enough delay for loading states to actually render. */
 const LATENCY_MS = 200;
@@ -39,22 +39,16 @@ async function sendTransaction(
 ): Promise<void> {
   let envelope;
   try {
-    envelope = buildTransactionEnvelope({ respondent, answers, completedAt });
+    // The address data is already loaded — the form could not have been
+    // filled in without it — so this resolves at once.
+    const address = await loadThaiAddress();
+    envelope = buildTransactionEnvelope({ respondent, riskGroups, address, answers, completedAt });
   } catch (error) {
     // A build failure means our own data is wrong (an unmapped question) —
     // worth shouting about, since the server would just answer 422.
     console.error("[transaction] failed to build payload", error);
     return;
   }
-
-  // What the payload will look like once OSD's new fields land. Logged on
-  // every submit, key or no key; never part of what is sent. The address
-  // data is already loaded — the form could not have been filled without it.
-  const pending = buildPendingFields({ respondent, riskGroups, address: await loadThaiAddress() });
-  console.info(
-    "[transaction] preview — fields pending OSD spec (NOT sent):\n" +
-      JSON.stringify({ ...envelope.payload, ...pending }, null, 2),
-  );
 
   const { transactionSender } = await import("../client");
 

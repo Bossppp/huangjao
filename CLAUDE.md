@@ -42,13 +42,12 @@ greeting → respondent → riskGroup → quiz (2 pages × 3 questions) → subm
 ```
 
 - **greeting** addresses the health worker, not the person being screened.
-- **respondent** collects name, gender, age (sent today), plus mobile number and
-  address (house no., หมู่, province → district → sub-district) that are collected ahead
-  of the payload gaining fields for them. Age is asked outright, not derived from a
+- **respondent** collects name, gender, age, mobile number and address (house no.,
+  หมู่, province → district → sub-district). Age is asked outright, not derived from a
   birth date.
-- **riskGroup** is a multi-select (`src/lib/assessment/risk-groups.ts`): seven groups
-  plus `rg08` "none of these", which locks out the others and vice versa (disabled,
-  not auto-unticked). Not sent yet.
+- **riskGroup** is a multi-select (`src/lib/assessment/risk-groups.ts`): eight groups
+  `rg01`–`rg08`, numbered as on the paper form, plus `rg00` "none of these", which
+  locks out the others and vice versa (disabled, not auto-unticked).
 - **result** has no way back into the questions — the transaction has already gone. Its
   one exit, "screen the next person", returns to `respondent`, not the greeting.
 
@@ -109,11 +108,20 @@ LEXTECH's `POST /v1/interactions` accepts a completed assessment. It is a one-wa
 event sink: it returns `{ accepted: true }` and **no risk level**, so the frontend
 scores the survey itself and sends `total_score` along.
 
-Every submit also logs a **preview** (`[transaction] preview — fields pending OSD spec`)
-of the payload with the fields OSD is adding: `phone`, `house_no`, `moo`,
-`sub_district`, `district`, `province` (Thai names), `risk_groups` (ids; `["rg08"]` for
-none). These names are provisional and **not sent** — `buildPendingFields` in
-`payload.ts` builds them; move them into `transactionPayloadSchema` when the spec lands.
+Spec **1.1** (24 Aug 2026) added three fields, all strings, built in `payload.ts`:
+
+| field     | built from                                                              | example                                                                     |
+| --------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `telemed` | mobile number, digits only                                              | `"0812345678"`                                                              |
+| `address` | one line, หมู่ omitted when empty; Bangkok uses แขวง/เขต and no จังหวัด | `"บ้านเลขที่ 12/3 หมู่ที่ 4 ตำบลสันทรายหลวง อำเภอสันทราย จังหวัดเชียงใหม่"` |
+| `s01`     | risk groups as Thai text, form order, joined by `,` with no space       | `"กลุ่มผู้สูงอายุประเภทติดบ้านติดเตียง,กลุ่มผู้ป่วยโรคเรื้อรัง…"`           |
+
+**`s01` text comes from `RISK_GROUP_LABELS` in `payload.ts`, never from `messages/*.json`.**
+Those are screen copy: /en would send English, and a translator editing the Thai or
+Isan wording would silently change what LEXTECH receives. The duplication with
+`th.json` is deliberate. Only the Thai text goes on the wire, so the `rgNN` ids are
+internal and can be renumbered — keep the table in step. A label must never contain a
+`,`, which is the separator.
 
 Set `NEXT_PUBLIC_API_URL` **and** `NEXT_PUBLIC_CKP_API_KEY` to transmit. Leave either
 empty and the payload is built and logged to the console instead — the JSON is exactly
@@ -136,9 +144,11 @@ Two things still to confirm with LEXTECH:
 1. **Risk bands are ours, not theirs.** The spec defines field values but never
    says which total means low/medium/high. The bands in `config.ts` (0 / 1-2 / 3+)
    carry over the original questionnaire's behaviour.
-2. **The spec has been revised without a version bump** — both revisions say
-   "Version 1.0" while the scoring and date format changed. Diff any new copy
-   against `config.ts` before trusting it.
+2. **The spec changes without the history saying so.** Two revisions both said
+   "Version 1.0" while scoring and the date format changed; 1.1's history lists only
+   "Add API key, Update date format" yet it also added `telemed`, `address` and `s01`,
+   and dropped the field table in favour of a single example. Diff any new copy
+   against `config.ts` and `payload.ts` before trusting it.
 
 ## Gotchas
 

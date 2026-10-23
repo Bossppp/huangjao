@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { assessmentConfig } from "@/lib/assessment/config";
 import type { ThaiAddress } from "@/lib/address";
-import type { RiskGroupId } from "@/lib/assessment/risk-groups";
+import { RISK_GROUP_IDS, type RiskGroupId } from "@/lib/assessment/risk-groups";
 import type { Respondent } from "@/lib/validation/respondent";
 import type { AssessmentAnswer } from "../types";
 
@@ -14,8 +14,11 @@ const SYMPTOM_FIELDS = ["q01", "q02", "q03", "q04", "q05", "q06"] as const;
 const transactionPayloadSchema = z.object({
   transaction_id: z.string(),
   name_surname: z.string(),
+  telemed: z.string(),
+  address: z.string(),
   gender: z.string(),
   age: z.string(),
+  s01: z.string(),
   q01: z.string(),
   q02: z.string(),
   q03: z.string(),
@@ -49,6 +52,43 @@ const GENDER_LABELS: Record<string, string> = {
   other: "อื่นๆ",
 };
 
+const RISK_GROUP_LABELS: Record<RiskGroupId, string> = {
+  rg00: "ไม่อยู่ในกลุ่มเสี่ยงใดเลย",
+  rg01: "กลุ่มผู้สัมผัสร่วมบ้าน/ร่วมงาน/ร่วมเรียน ผู้ป่วยวัณโรค",
+  rg02: "กลุ่มผู้ติดเชื้อ/ผู้ป่วยเอดส์ที่มารับบริการ",
+  rg03: "กลุ่มผู้สูงอายุประเภทติดบ้านติดเตียง",
+  rg04: "กลุ่มผู้ป่วยโรคเรื้อรังประเภทสีเขียวเข้มถึงสีดำ (เบาหวาน/ความดัน/COPD/Stroke/มะเร็ง)",
+  rg05: "กลุ่มแรงงานต่างด้าว",
+  rg06: "กลุ่มผู้ต้องขัง/เคยต้องโทษ",
+  rg07: "กลุ่มอสม./บุคลากรสาธารณสุข",
+  rg08: "กลุ่มอื่นๆ เช่น ติดสุรา ติดยาเสพติด จิตเวช ผู้พิการ ภาวะทุพโภชนาการ ผู้ได้รับยากดภูมิคุ้มกัน",
+};
+
+function formatRiskGroups(ids: RiskGroupId[]): string {
+  return RISK_GROUP_IDS.filter((id) => ids.includes(id))
+    .map((id) => RISK_GROUP_LABELS[id])
+    .join(", ");
+}
+
+const BANGKOK_PROVINCE_ID = 1;
+
+function formatAddress(respondent: Respondent, address: ThaiAddress): string {
+  const subDistrict = address.subDistrict(respondent.subDistrictId)?.th ?? "";
+  const district = address.district(respondent.districtId)?.th ?? "";
+  const province = address.province(respondent.provinceId)?.th ?? "";
+  const bangkok = respondent.provinceId === BANGKOK_PROVINCE_ID;
+
+  return [
+    `บ้านเลขที่ ${respondent.houseNo}`,
+    respondent.moo ? `หมู่ที่ ${respondent.moo}` : null,
+    bangkok ? `แขวง${subDistrict}` : `ตำบล${subDistrict}`,
+    bangkok ? `เขต${district}` : `อำเภอ${district}`,
+    bangkok ? province : `จังหวัด${province}`,
+  ]
+    .filter((part) => part !== null)
+    .join(" ");
+}
+
 // ISO 8601 with whole seconds — what the spec's example shows.
 function formatCompletedDate(date: Date): string {
   const whole = new Date(date);
@@ -73,6 +113,8 @@ function scoreFor(questionId: string, answers: AssessmentAnswer[]): number {
 
 export type BuildTransactionInput = {
   respondent: Respondent;
+  riskGroups: RiskGroupId[];
+  address: ThaiAddress;
   answers: AssessmentAnswer[];
   completedAt?: Date;
   transactionId?: string;
@@ -80,6 +122,8 @@ export type BuildTransactionInput = {
 
 export function buildTransactionEnvelope({
   respondent,
+  riskGroups,
+  address,
   answers,
   completedAt = new Date(),
   transactionId = crypto.randomUUID(),
@@ -96,56 +140,16 @@ export function buildTransactionEnvelope({
     payload: {
       transaction_id: transactionId,
       name_surname: `${respondent.firstName} ${respondent.lastName}`.trim(),
+      telemed: respondent.phone,
+      address: formatAddress(respondent, address),
       gender: GENDER_LABELS[respondent.gender] ?? respondent.gender,
       age: String(respondent.age),
+      s01: formatRiskGroups(riskGroups),
       ...Object.fromEntries(scores.map((s) => [s.field, String(s.score)])),
       total_score: String(totalScore),
       completed_date: formatCompletedDate(completedAt),
     } as TransactionEnvelope["payload"],
   };
 
-  // Fail loudly here rather than eating a 422 from the server.
   return transactionEnvelopeSchema.parse(envelope);
-}
-
-// =============================================================
-// Pending fields — collected, not yet sent
-// =============================================================
-//
-// OSD is adding these to the LEXTECH payload. Until the spec lands they are
-// built here and only logged (see sendTransaction in ../mock/client.ts), so
-// the shape can be agreed before anything is transmitted. The names are
-// provisional: when the spec arrives, move each field into
-// transactionPayloadSchema above under whatever name it ends up with.
-//
-// Areas go out as Thai names, whatever language the form was filled in.
-
-export type PendingPayloadFields = {
-  phone: string;
-  house_no: string;
-  moo: string;
-  sub_district: string;
-  district: string;
-  province: string;
-  risk_groups: RiskGroupId[];
-};
-
-export function buildPendingFields({
-  respondent,
-  riskGroups,
-  address,
-}: {
-  respondent: Respondent;
-  riskGroups: RiskGroupId[];
-  address: ThaiAddress;
-}): PendingPayloadFields {
-  return {
-    phone: respondent.phone,
-    house_no: respondent.houseNo,
-    moo: respondent.moo ?? "",
-    sub_district: address.subDistrict(respondent.subDistrictId)?.th ?? "",
-    district: address.district(respondent.districtId)?.th ?? "",
-    province: address.province(respondent.provinceId)?.th ?? "",
-    risk_groups: riskGroups,
-  };
 }

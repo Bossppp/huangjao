@@ -1,7 +1,7 @@
 import { AlertTriangle, Check, Phone, Siren } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { RiskLevel } from "@/lib/assessment/config";
-import { NO_RISK_GROUP, type RiskGroupId } from "@/lib/assessment/risk-groups";
+import { NO_RISK_GROUP, RISK_GROUP_IDS, type RiskGroupId } from "@/lib/assessment/risk-groups";
 import type { AssessmentResult } from "@/lib/api/types";
 import type { Respondent } from "@/lib/validation/respondent";
 
@@ -78,7 +78,8 @@ export function ResultView({ result, respondent, riskGroups, onNext }: Props) {
           {riskGroups.includes(NO_RISK_GROUP) ? (
             <span>{t("result.noRiskGroup")}</span>
           ) : (
-            riskGroups.map((id, i) => (
+            // Form order, not tap order — the same order `s01` is sent in.
+            RISK_GROUP_IDS.filter((id) => riskGroups.includes(id)).map((id, i) => (
               <span key={id} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden="true">·</span>}
                 {tGroup(id)}
