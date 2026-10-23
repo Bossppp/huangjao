@@ -1,0 +1,41 @@
+# Runs the app container.
+#
+#   Local, from source:   docker compose up --build
+#   On a VM, from GHCR:   docker compose pull && docker compose up -d
+#
+# `image` names what `--build` produces locally and what `pull` fetches on a
+# VM. Point HUANGJAO_IMAGE at a specific tag (e.g. :sha-1a2b3c4) to pin or
+# roll back a deploy.
+
+services:
+  web:
+    image: ${HUANGJAO_IMAGE:-ghcr.io/bossppp/huangjao:main}
+    build:
+      context: .
+      # Read from the shell or a .env next to this file. NEXT_PUBLIC_* are
+      # baked in at build time; leave the API pair empty to build a log-only
+      # image that never transmits.
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+        NEXT_PUBLIC_CKP_API_KEY: ${NEXT_PUBLIC_CKP_API_KEY:-}
+        NEXT_PUBLIC_HOSPITAL_PHONE: ${NEXT_PUBLIC_HOSPITAL_PHONE:-}
+    restart: unless-stopped
+    # Loopback only until it is settled what sits in front (Caddy on the VM,
+    # or OSD's WatchGuard terminating HTTPS). For the latter, change to
+    # "3000:3000" so the firewall can reach it on the LAN.
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      # The manifest is a static route outside the locale middleware: a 200
+      # means the server is up without exercising any app logic.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/manifest.webmanifest').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

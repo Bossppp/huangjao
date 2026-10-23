@@ -1,0 +1,17 @@
+# Rebuilt inside the image.
+node_modules
+.next
+
+# Never bake local secrets in: NEXT_PUBLIC_* arrive as build args instead.
+.env*
+
+# Not needed to build or run.
+.git
+.github
+.claude
+.vscode
+*.md
+scripts
+Dockerfile
+.dockerignore
+compose.yaml

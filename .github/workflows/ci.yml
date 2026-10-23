@@ -1,0 +1,90 @@
+# CI: every PR and every push to main is checked; a push to main also builds
+# the Docker image and publishes it to GitHub Container Registry, where the
+# VMs pull it from. Deploying to the VMs is a later step (self-hosted runner).
+#
+# Repository settings this needs (Settings → Secrets and variables → Actions):
+#   Variables:  NEXT_PUBLIC_API_URL         e.g. https://connect.vuvama.com
+#               NEXT_PUBLIC_HOSPITAL_PHONE  number behind the call button
+#   Secrets:    NEXT_PUBLIC_CKP_API_KEY     the LEXTECH key
+# Missing values do not fail the build — the image comes out log-only.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same branch makes an in-flight run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      # Version comes from the `packageManager` field in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format
+      # The Docker build compiles too, but it only runs on main; this catches
+      # a broken build on the PR, before it is merged.
+      - run: pnpm build
+
+  image:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # :main moves with every push; :sha-xxxxxxx never changes, so a VM can
+      # pin or roll back to an exact build.
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          # Lowercase on purpose: image names must be, and the owner is
+          # "Bossppp". Matches the default in compose.yaml.
+          images: ghcr.io/bossppp/huangjao
+          tags: |
+            type=raw,value=main
+            type=sha,prefix=sha-
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_CKP_API_KEY=${{ secrets.NEXT_PUBLIC_CKP_API_KEY }}
+            NEXT_PUBLIC_HOSPITAL_PHONE=${{ vars.NEXT_PUBLIC_HOSPITAL_PHONE }}
+          # Reuse layers between runs, so a code-only change skips the
+          # dependency install.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
