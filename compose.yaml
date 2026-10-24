@@ -6,6 +6,15 @@
 # `image` names what `--build` produces locally and what `pull` fetches on a
 # VM. Point HUANGJAO_IMAGE at a specific tag (e.g. :sha-1a2b3c4) to pin or
 # roll back a deploy.
+#
+# On a VM this file lives in ~/huangjao, copied there by CI on every deploy.
+# Per-machine settings go in ~/huangjao/.env beside it (compose reads it),
+# which CI never touches — e.g. HUANGJAO_BIND below.
+
+# Fixed, rather than taken from the folder name: CI runs from the runner's
+# own checkout, and a different project name would start a second container
+# fighting this one for port 3000.
+name: huangjao
 
 services:
   web:
@@ -20,11 +29,14 @@ services:
         NEXT_PUBLIC_CKP_API_KEY: ${NEXT_PUBLIC_CKP_API_KEY:-}
         NEXT_PUBLIC_HOSPITAL_PHONE: ${NEXT_PUBLIC_HOSPITAL_PHONE:-}
     restart: unless-stopped
-    # Loopback only until it is settled what sits in front (Caddy on the VM,
-    # or OSD's WatchGuard terminating HTTPS). For the latter, change to
-    # "3000:3000" so the firewall can reach it on the LAN.
+    # Loopback :3000 by default. On a VM, ~/huangjao/.env can set
+    #   HUANGJAO_BIND=0.0.0.0   listen on the LAN address too
+    #   HUANGJAO_PORT=80        OSD's VPN only lets 22, 80 and 443 through
+    # to open it at http://<vm-ip> over the VPN (OSD's SSH allows no tunnels).
+    # Plain http, so the service worker will not register. Once Caddy takes
+    # 80/443 for HTTPS, drop both and let it proxy to 127.0.0.1:3000.
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${HUANGJAO_BIND:-127.0.0.1}:${HUANGJAO_PORT:-3000}:3000"
     healthcheck:
       # The manifest is a static route outside the locale middleware: a 200
       # means the server is up without exercising any app logic.
@@ -38,4 +50,7 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 10s
+      # Probe every 2s while starting, so `up --wait` in CI returns as soon as
+      # the server answers instead of after the first 30s interval.
+      start_period: 20s
+      start_interval: 2s

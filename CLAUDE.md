@@ -195,3 +195,49 @@ Write this code as a senior system designer would review it:
 - `pnpm install && pnpm dev` — works with no `.env` at all (payload logged, not sent).
 - `cp .env.example .env` and set `NEXT_PUBLIC_API_URL` + `NEXT_PUBLIC_CKP_API_KEY` to
   transmit; `NEXT_PUBLIC_HOSPITAL_PHONE` for the call button on a medium/high result.
+
+## Deployment
+
+Two targets, both built from `main`:
+
+- **Vercel** — through Vercel's own GitHub integration, not this repo's workflow. Set
+  its `NEXT_PUBLIC_*` as type **Config**: Vercel flags a public prefix on a Secret, and a
+  Secret cannot be switched to Config later, only deleted and re-added. Changing one
+  needs a redeploy without build cache.
+- **OSD VMs** — Docker, via `.github/workflows/ci.yml`:
+
+```
+PR / push ─▶ check: typecheck · lint · format · build
+push main ─▶ image: build Dockerfile ─▶ ghcr.io/bossppp/huangjao:{main, sha-xxxxxxx}
+          ─▶ deploy-dev: self-hosted runner on the dev VM pulls :sha-xxxxxxx, compose up --wait
+```
+
+| VM               | role    | notes                            |
+| ---------------- | ------- | -------------------------------- |
+| `192.168.35.201` | dev     | deployed on every push to `main` |
+| `192.168.35.202` | staging | no Docker yet; not wired up      |
+
+Both sit behind OSD's WatchGuard: reach them over OpenVPN (WatchGuard SSL VPN, user +
+password), then SSH as `lxtdev`. OSD's SSH **does not allow port forwarding**, so
+`ssh -L` fails with "administratively prohibited". To open the app from a laptop on the
+VPN — which only lets ports 22, 80 and 443 through — put `HUANGJAO_BIND=0.0.0.0` and
+`HUANGJAO_PORT=80` in `~/huangjao/.env` on the VM and browse to `http://<vm-ip>`
+(plain http — the service worker will not register there).
+
+On a VM the app lives in `~/huangjao`: `compose.yaml` (overwritten by every deploy) and
+an optional `.env` for per-machine settings (never touched by CI). Roll back by running
+there `HUANGJAO_IMAGE=ghcr.io/bossppp/huangjao:sha-<older> docker compose up -d`.
+
+GitHub settings the workflow reads (Settings → Secrets and variables → Actions):
+variables `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_HOSPITAL_PHONE`; secret
+`NEXT_PUBLIC_CKP_API_KEY`. Missing values still build — the image comes out log-only.
+They are baked into the image, so the key can be read from it (`docker history`, and the
+JS bundle it serves); hiding it for real needs a server-side proxy route.
+
+The deploy job logs in to GHCR with that run's `GITHUB_TOKEN` and logs out after, so no
+long-lived registry credential stays on the VM. Anyone who can push to `main` can run
+commands on the dev VM through the runner — keep the repo private and `main` protected.
+
+Still open with OSD: the public domain and port forwarding to the VMs, who terminates
+HTTPS (required for install-to-home-screen and the service worker), whether there is a
+production machine, and Docker on staging.

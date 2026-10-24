@@ -1,6 +1,6 @@
-# CI: every PR and every push to main is checked; a push to main also builds
-# the Docker image and publishes it to GitHub Container Registry, where the
-# VMs pull it from. Deploying to the VMs is a later step (self-hosted runner).
+# CI/CD: every PR and every push to main is checked. A push to main also
+# builds the Docker image, publishes it to GitHub Container Registry, and
+# deploys it to the dev VM through a self-hosted runner installed there.
 #
 # Repository settings this needs (Settings → Secrets and variables → Actions):
 #   Variables:  NEXT_PUBLIC_API_URL         e.g. https://connect.vuvama.com
@@ -15,10 +15,11 @@ on:
   push:
     branches: [main]
 
-# A newer push to the same branch makes an in-flight run pointless.
+# A newer push to a PR makes an in-flight check pointless, so cancel it. On
+# main, let runs finish: cancelling one mid-deploy could leave the VM halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -88,3 +89,52 @@ jobs:
           # dependency install.
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy-dev:
+    needs: image
+    if: github.event_name == 'push'
+    # The runner on 192.168.35.201, registered with this label. It dials out
+    # to GitHub, so nothing has to reach in through OSD's VPN.
+    runs-on: [self-hosted, huangjao-dev]
+    permissions:
+      contents: read
+      packages: read
+    # One deploy at a time; a second push waits instead of racing the first.
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
+    steps:
+      # Only compose.yaml is needed on the VM; the image already holds the app.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: compose.yaml
+          sparse-checkout-cone-mode: false
+
+      - name: Deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          deploy_dir="$HOME/huangjao"
+          mkdir -p "$deploy_dir"
+          cp compose.yaml "$deploy_dir/compose.yaml"
+
+          # This run's token: valid only while the job runs and only for this
+          # repo's packages, so no long-lived credential stays on the VM.
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+          # The exact image this run built, not :main, which a later push may
+          # already have moved.
+          export HUANGJAO_IMAGE="ghcr.io/bossppp/huangjao:sha-${GITHUB_SHA::7}"
+          cd "$deploy_dir"
+          docker compose pull
+          # --wait fails the job if the healthcheck does not pass in time.
+          docker compose up -d --wait --wait-timeout 90
+          docker compose ps
+
+          # Unused images older than a week go; recent ones stay for rollback.
+          docker image prune -af --filter "until=168h"
+
+      - name: Log out of the registry
+        if: always()
+        run: docker logout ghcr.io
