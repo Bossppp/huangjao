@@ -1,22 +1,17 @@
-# CI/CD: every PR and every push to main is checked. A push to main also
-# builds the Docker image, publishes it to GitHub Container Registry, and
-# deploys it to the dev VM through a self-hosted runner installed there.
+# CI/CD, driven by branch:
 #
-# Repository settings this needs (Settings → Secrets and variables → Actions):
-#   Variables:  NEXT_PUBLIC_API_URL         e.g. https://connect.vuvama.com
-#               NEXT_PUBLIC_HOSPITAL_PHONE  number behind the call button
-#   Secrets:    NEXT_PUBLIC_CKP_API_KEY     the LEXTECH key
-# Missing values do not fail the build — the image comes out log-only.
+#   PR (any)       ─▶ check
+#   push dev       ─▶ check ─▶ image :dev-sha-xxx      log-only ─▶ dev VM
+#   push staging   ─▶ check ─▶ image :staging-sha-xxx  live     ─▶ staging VM
+#   push main      ─▶ check ─▶ image :prod-sha-xxx     live     ─▶ prod VM (TBA
 
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev, staging]
 
-# A newer push to a PR makes an in-flight check pointless, so cancel it. On
-# main, let runs finish: cancelling one mid-deploy could leave the VM halfway.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -29,7 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Version comes from the `packageManager` field in package.json.
       - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4
@@ -41,8 +35,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format
-      # The Docker build compiles too, but it only runs on main; this catches
-      # a broken build on the PR, before it is merged.
       - run: pnpm build
 
   image:
@@ -52,6 +44,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      TARGET: ${{ github.ref_name == 'main' && 'prod' || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -63,17 +57,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # :main moves with every push; :sha-xxxxxxx never changes, so a VM can
-      # pin or roll back to an exact build.
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          # Lowercase on purpose: image names must be, and the owner is
-          # "Bossppp". Matches the default in compose.yaml.
           images: ghcr.io/bossppp/huangjao
           tags: |
-            type=raw,value=main
-            type=sha,prefix=sha-
+            type=raw,value=${{ env.TARGET }}
+            type=sha,prefix=${{ env.TARGET }}-sha-
 
       - uses: docker/build-push-action@v6
         with:
@@ -81,60 +71,22 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # The key goes into staging and prod only.
           build-args: |
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
-            NEXT_PUBLIC_CKP_API_KEY=${{ secrets.NEXT_PUBLIC_CKP_API_KEY }}
+            NEXT_PUBLIC_CKP_API_KEY=${{ github.ref_name != 'dev' && secrets.NEXT_PUBLIC_CKP_API_KEY || '' }}
             NEXT_PUBLIC_HOSPITAL_PHONE=${{ vars.NEXT_PUBLIC_HOSPITAL_PHONE }}
-          # Reuse layers between runs, so a code-only change skips the
-          # dependency install.
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ env.TARGET }}
+          cache-to: type=gha,scope=${{ env.TARGET }},mode=max
 
-  deploy-dev:
+  deploy:
     needs: image
-    if: github.event_name == 'push'
-    # The runner on 192.168.35.201, registered with this label. It dials out
-    # to GitHub, so nothing has to reach in through OSD's VPN.
-    runs-on: [self-hosted, huangjao-dev]
+    if: github.ref_name != 'main' || vars.DEPLOY_PROD == 'true'
     permissions:
       contents: read
       packages: read
-    # One deploy at a time; a second push waits instead of racing the first.
-    concurrency:
-      group: deploy-dev
-      cancel-in-progress: false
-    steps:
-      # Only compose.yaml is needed on the VM; the image already holds the app.
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: compose.yaml
-          sparse-checkout-cone-mode: false
-
-      - name: Deploy
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          deploy_dir="$HOME/huangjao"
-          mkdir -p "$deploy_dir"
-          cp compose.yaml "$deploy_dir/compose.yaml"
-
-          # This run's token: valid only while the job runs and only for this
-          # repo's packages, so no long-lived credential stays on the VM.
-          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-
-          # The exact image this run built, not :main, which a later push may
-          # already have moved.
-          export HUANGJAO_IMAGE="ghcr.io/bossppp/huangjao:sha-${GITHUB_SHA::7}"
-          cd "$deploy_dir"
-          docker compose pull
-          # --wait fails the job if the healthcheck does not pass in time.
-          docker compose up -d --wait --wait-timeout 90
-          docker compose ps
-
-          # Unused images older than a week go; recent ones stay for rollback.
-          docker image prune -af --filter "until=168h"
-
-      - name: Log out of the registry
-        if: always()
-        run: docker logout ghcr.io
+    uses: ./.github/workflows/deploy.yml
+    with:
+      runner-label: huangjao-${{ github.ref_name == 'main' && 'prod' || github.ref_name }}
+      sha: ${{ github.sha }}
+      tag-prefix: ${{ github.ref_name == 'main' && 'prod' || github.ref_name }}-

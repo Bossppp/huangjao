@@ -198,24 +198,39 @@ Write this code as a senior system designer would review it:
 
 ## Deployment
 
-Two targets, both built from `main`:
+Two targets:
 
 - **Vercel** — through Vercel's own GitHub integration, not this repo's workflow. Set
   its `NEXT_PUBLIC_*` as type **Config**: Vercel flags a public prefix on a Secret, and a
   Secret cannot be switched to Config later, only deleted and re-added. Changing one
   needs a redeploy without build cache.
-- **OSD VMs** — Docker, via `.github/workflows/ci.yml`:
+- **OSD VMs** — Docker, via `.github/workflows/`, one branch per environment:
 
 ```
-PR / push ─▶ check: typecheck · lint · format · build
-push main ─▶ image: build Dockerfile ─▶ ghcr.io/bossppp/huangjao:{main, sha-xxxxxxx}
-          ─▶ deploy-dev: self-hosted runner on the dev VM pulls :sha-xxxxxxx, compose up --wait
+PR (any)     ─▶ check: typecheck · lint · format · build                 (ci.yml)
+push dev     ─▶ check ─▶ image :dev-sha-xxx      log-only ─▶ dev VM       (deploy.yml)
+push staging ─▶ check ─▶ image :staging-sha-xxx  live     ─▶ staging VM
+push main    ─▶ check ─▶ image :prod-sha-xxx     live     ─▶ prod VM (not yet)
 ```
 
-| VM               | role    | notes                            |
-| ---------------- | ------- | -------------------------------- |
-| `192.168.35.201` | dev     | deployed on every push to `main` |
-| `192.168.35.202` | staging | no Docker yet; not wired up      |
+Same Dockerfile for all three; the only difference is the LEXTECH key. **Dev is built
+without it**, so it logs the payload and testing there never lands in LEXTECH; staging
+and prod carry it. Work flows feature branch → PR into `dev` → merge `dev` into
+`staging` → merge `staging` into `main`.
+
+Prod has no VM yet: pushes to `main` still build `:prod-sha-xxx`, but the deploy job
+only runs once the repository variable `DEPLOY_PROD` is `true` — set it after a runner
+labelled `huangjao-prod` is online, or every push to `main` would wait forever for one.
+
+`deploy.yml` holds the deploy steps once; `ci.yml` calls it with the runner label and
+image for the branch. Rollback: revert on the branch and push, or on the VM run
+`HUANGJAO_IMAGE=ghcr.io/bossppp/huangjao:<target>-sha-<older> docker compose up -d`.
+
+| VM               | role    | branch    | runner label       | image                  |
+| ---------------- | ------- | --------- | ------------------ | ---------------------- |
+| `192.168.35.201` | dev     | `dev`     | `huangjao-dev`     | `:dev-sha-…`, log-only |
+| `192.168.35.202` | staging | `staging` | `huangjao-staging` | `:staging-sha-…`, live |
+| —                | prod    | `main`    | `huangjao-prod`    | `:prod-sha-…`, live    |
 
 Both sit behind OSD's WatchGuard: reach them over OpenVPN (WatchGuard SSL VPN, user +
 password), then SSH as `lxtdev`. OSD's SSH **does not allow port forwarding**, so
@@ -225,19 +240,22 @@ VPN — which only lets ports 22, 80 and 443 through — put `HUANGJAO_BIND=0.0.
 (plain http — the service worker will not register there).
 
 On a VM the app lives in `~/huangjao`: `compose.yaml` (overwritten by every deploy) and
-an optional `.env` for per-machine settings (never touched by CI). Roll back by running
-there `HUANGJAO_IMAGE=ghcr.io/bossppp/huangjao:sha-<older> docker compose up -d`.
+a `.env` for per-machine settings (never touched by CI) — `HUANGJAO_BIND`,
+`HUANGJAO_PORT`, and `HUANGJAO_IMAGE=ghcr.io/bossppp/huangjao:<target>` so compose can be
+run by hand. Without it, compose falls back to `huangjao:local`, which is not in GHCR
+and fails on purpose rather than run another environment's image.
 
 GitHub settings the workflow reads (Settings → Secrets and variables → Actions):
-variables `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_HOSPITAL_PHONE`; secret
-`NEXT_PUBLIC_CKP_API_KEY`. Missing values still build — the image comes out log-only.
+variables `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_HOSPITAL_PHONE`, `DEPLOY_PROD`; secret
+`NEXT_PUBLIC_CKP_API_KEY` (staging and prod images only). Missing values still build — the image
+comes out log-only.
 They are baked into the image, so the key can be read from it (`docker history`, and the
 JS bundle it serves); hiding it for real needs a server-side proxy route.
 
 The deploy job logs in to GHCR with that run's `GITHUB_TOKEN` and logs out after, so no
 long-lived registry credential stays on the VM. Anyone who can push to `main` can run
-commands on the dev VM through the runner — keep the repo private and `main` protected.
+commands on the VMs through the runners — keep the repo private and `main` protected.
 
 Still open with OSD: the public domain and port forwarding to the VMs, who terminates
 HTTPS (required for install-to-home-screen and the service worker), whether there is a
-production machine, and Docker on staging.
+production machine.

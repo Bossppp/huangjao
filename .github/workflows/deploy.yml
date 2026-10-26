@@ -1,0 +1,70 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      runner-label:
+        description: Label of the self-hosted runner on the target VM.
+        type: string
+        required: true
+      sha:
+        description: Commit whose image to run; full or short (7+ chars).
+        type: string
+        required: true
+      tag-prefix:
+        description: Tag prefix of the image family, "dev-", "staging-" or "prod-".
+        type: string
+        required: true
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, "${{ inputs.runner-label }}"]
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: deploy-${{ inputs.runner-label }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: compose.yaml
+          sparse-checkout-cone-mode: false
+
+      - name: Deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ inputs.sha }}
+          TAG_PREFIX: ${{ inputs.tag-prefix }}
+        run: |
+          set -euo pipefail
+          # The exact image CI built for this commit — never the moving
+          # :dev / :staging / :prod tag, which a later push may have moved.
+          export HUANGJAO_IMAGE="ghcr.io/bossppp/huangjao:${TAG_PREFIX}sha-${SHA::7}"
+          deploy_dir="$HOME/huangjao"
+          mkdir -p "$deploy_dir"
+          cp compose.yaml "$deploy_dir/compose.yaml"
+
+          # This run's token: valid only while the job runs and only for this
+          # repo's packages, so no long-lived credential stays on the VM.
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+          # Should exist — the image job just pushed it — but if not, say so
+          # plainly rather than leave a bare "manifest unknown" from compose.
+          if ! docker manifest inspect "$HUANGJAO_IMAGE" > /dev/null 2>&1; then
+            echo "::error::$HUANGJAO_IMAGE does not exist in GHCR."
+            exit 1
+          fi
+
+          cd "$deploy_dir"
+          docker compose pull
+          # --wait fails the job if the healthcheck does not pass in time.
+          docker compose up -d --wait --wait-timeout 90
+          docker compose ps
+
+          # Unused images older than a week go; recent ones stay for rollback.
+          docker image prune -af --filter "until=168h"
+
+      - name: Log out of the registry
+        if: always()
+        run: docker logout ghcr.io
