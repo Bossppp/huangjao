@@ -226,18 +226,22 @@ labelled `huangjao-prod` is online, or every push to `main` would wait forever f
 image for the branch. Rollback: revert on the branch and push, or on the VM run
 `HUANGJAO_IMAGE=ghcr.io/bossppp/huangjao:<target>-sha-<older> docker compose up -d`.
 
-| VM               | role    | branch    | runner label       | image                  |
-| ---------------- | ------- | --------- | ------------------ | ---------------------- |
-| `192.168.35.201` | dev     | `dev`     | `huangjao-dev`     | `:dev-sha-…`, log-only |
-| `192.168.35.202` | staging | `staging` | `huangjao-staging` | `:staging-sha-…`, live |
-| —                | prod    | `main`    | `huangjao-prod`    | `:prod-sha-…`, live    |
+| VM             | role    | branch    | runner label       | image                  |
+| -------------- | ------- | --------- | ------------------ | ---------------------- |
+| `<dev-vm>`     | dev     | `dev`     | `huangjao-dev`     | `:dev-sha-…`, log-only |
+| `<staging-vm>` | staging | `staging` | `huangjao-staging` | `:staging-sha-…`, live |
+| —              | prod    | `main`    | `huangjao-prod`    | `:prod-sha-…`, live    |
 
-Both sit behind OSD's WatchGuard: reach them over OpenVPN (WatchGuard SSL VPN, user +
-password), then SSH as `lxtdev`. OSD's SSH **does not allow port forwarding**, so
-`ssh -L` fails with "administratively prohibited". To open the app from a laptop on the
-VPN — which only lets ports 22, 80 and 443 through — put `HUANGJAO_BIND=0.0.0.0` and
-`HUANGJAO_PORT=80` in `~/huangjao/.env` on the VM and browse to `http://<vm-ip>`
-(plain http — the service worker will not register there).
+**Infrastructure details stay out of this file.** VM addresses, SSH user, VPN, firewall,
+public domain, port mappings and per-VM setup commands are in `CLAUDE.local.md`, which
+is gitignored. They belong to OSD, not to this repo — never write them into a committed
+file, and use the placeholders above when one needs to refer to a VM.
+
+The VMs are reachable only over OSD's VPN, then SSH. OSD's SSH **does not allow port
+forwarding**, so `ssh -L` fails with "administratively prohibited". The VPN does not
+pass arbitrary ports either, so to open the app from a laptop on the VPN put
+`HUANGJAO_BIND=0.0.0.0` and `HUANGJAO_PORT=80` in `~/huangjao/.env` on the VM and
+browse to `http://<vm>` (plain http — the service worker will not register there).
 
 On a VM the app lives in `~/huangjao`: `compose.yaml` (overwritten by every deploy) and
 a `.env` for per-machine settings (never touched by CI) — `HUANGJAO_BIND`,
@@ -256,6 +260,7 @@ The deploy job logs in to GHCR with that run's `GITHUB_TOKEN` and logs out after
 long-lived registry credential stays on the VM. Anyone who can push to `main` can run
 commands on the VMs through the runners — keep the repo private and `main` protected.
 
-Still open with OSD: the public domain and port forwarding to the VMs, who terminates
-HTTPS (required for install-to-home-screen and the service worker), whether there is a
-production machine.
+HTTPS is the `tls` service in `compose.yaml`, off unless a VM enables its profile.
+Certificates never go in the repo.
+
+Still open with OSD: whether there is a production machine.

@@ -47,6 +47,7 @@ next-env.d.ts
 /nginx/certs
 
 # ai stuffs
+CLAUDE.local.md
 .claude
 .impeccable
 .agents
