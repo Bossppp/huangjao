@@ -108,13 +108,18 @@ LEXTECH's `POST /v1/interactions` accepts a completed assessment. It is a one-wa
 event sink: it returns `{ accepted: true }` and **no risk level**, so the frontend
 scores the survey itself and sends `total_score` along.
 
-Spec **1.1** (24 Aug 2026) added three fields, all strings, built in `payload.ts`:
+Spec **1.1** (24 Aug 2026) added `telemed`, an `address` line and `s01`; a later
+example split the address into five fields. All strings, built in `payload.ts`:
 
-| field     | built from                                                              | example                                                                     |
-| --------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `telemed` | mobile number, digits only                                              | `"0812345678"`                                                              |
-| `address` | one line, หมู่ omitted when empty; Bangkok uses แขวง/เขต and no จังหวัด | `"บ้านเลขที่ 12/3 หมู่ที่ 4 ตำบลสันทรายหลวง อำเภอสันทราย จังหวัดเชียงใหม่"` |
-| `s01`     | risk groups as Thai text, form order, joined by `,` with no space       | `"กลุ่มผู้สูงอายุประเภทติดบ้านติดเตียง,กลุ่มผู้ป่วยโรคเรื้อรัง…"`           |
+| field         | built from                                                        | example                                                           |
+| ------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `telemed`     | mobile number, digits only                                        | `"0812345678"`                                                    |
+| `house_no`    | house number with its label                                       | `"บ้านเลขที่ 103"`                                                |
+| `village_no`  | หมู่ with its label, `""` when empty                              | `"หมู่ที่ 5"`                                                     |
+| `subdistrict` | `ตำบล…`, or `แขวง…` in Bangkok                                    | `"ตำบลนาคูณใหญ่"`                                                 |
+| `district`    | `อำเภอ…`, or `เขต…` in Bangkok                                    | `"อำเภอนาหว้า"`                                                   |
+| `province`    | `จังหวัด…`, or the bare name for Bangkok                          | `"จังหวัดนครพนม"`                                                 |
+| `s01`         | risk groups as Thai text, form order, joined by `,` with no space | `"กลุ่มผู้สูงอายุประเภทติดบ้านติดเตียง,กลุ่มผู้ป่วยโรคเรื้อรัง…"` |
 
 **`s01` text comes from `RISK_GROUP_LABELS` in `payload.ts`, never from `messages/*.json`.**
 Those are screen copy: /en would send English, and a translator editing the Thai or

@@ -15,7 +15,11 @@ const transactionPayloadSchema = z.object({
   transaction_id: z.string(),
   name_surname: z.string(),
   telemed: z.string(),
-  address: z.string(),
+  house_no: z.string(),
+  village_no: z.string(),
+  subdistrict: z.string(),
+  district: z.string(),
+  province: z.string(),
   gender: z.string(),
   age: z.string(),
   s01: z.string(),
@@ -72,21 +76,19 @@ function formatRiskGroups(ids: RiskGroupId[]): string {
 
 const BANGKOK_PROVINCE_ID = 1;
 
-function formatAddress(respondent: Respondent, address: ThaiAddress): string {
+function addressFields(respondent: Respondent, address: ThaiAddress) {
   const subDistrict = address.subDistrict(respondent.subDistrictId)?.th ?? "";
   const district = address.district(respondent.districtId)?.th ?? "";
   const province = address.province(respondent.provinceId)?.th ?? "";
   const bangkok = respondent.provinceId === BANGKOK_PROVINCE_ID;
 
-  return [
-    `บ้านเลขที่ ${respondent.houseNo}`,
-    respondent.moo ? `หมู่ที่ ${respondent.moo}` : null,
-    bangkok ? `แขวง${subDistrict}` : `ตำบล${subDistrict}`,
-    bangkok ? `เขต${district}` : `อำเภอ${district}`,
-    bangkok ? province : `จังหวัด${province}`,
-  ]
-    .filter((part) => part !== null)
-    .join(" ");
+  return {
+    house_no: `บ้านเลขที่ ${respondent.houseNo}`,
+    village_no: respondent.moo ? `หมู่ที่ ${respondent.moo}` : "",
+    subdistrict: `${bangkok ? "แขวง" : "ตำบล"}${subDistrict}`,
+    district: `${bangkok ? "เขต" : "อำเภอ"}${district}`,
+    province: bangkok ? province : `จังหวัด${province}`,
+  };
 }
 
 // ISO 8601 with whole seconds — what the spec's example shows.
@@ -141,7 +143,7 @@ export function buildTransactionEnvelope({
       transaction_id: transactionId,
       name_surname: `${respondent.firstName} ${respondent.lastName}`.trim(),
       telemed: respondent.phone,
-      address: formatAddress(respondent, address),
+      ...addressFields(respondent, address),
       gender: GENDER_LABELS[respondent.gender] ?? respondent.gender,
       age: String(respondent.age),
       s01: formatRiskGroups(riskGroups),
