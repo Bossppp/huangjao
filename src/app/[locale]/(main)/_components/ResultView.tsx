@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Phone, Siren } from "lucide-react";
+import { AlertTriangle, Check, /* Phone, */ Siren } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { RiskLevel } from "@/lib/assessment/config";
 import { NO_RISK_GROUP, RISK_GROUP_IDS, type RiskGroupId } from "@/lib/assessment/risk-groups";
@@ -6,7 +6,8 @@ import type { AssessmentResult } from "@/lib/api/types";
 import type { Respondent } from "@/lib/validation/respondent";
 
 // Where the "call the hospital" button dials. Public env, inlined at build.
-const HOSPITAL_PHONE = process.env.NEXT_PUBLIC_HOSPITAL_PHONE;
+// Call-hospital button is hidden for now; see the result actions below.
+// const HOSPITAL_PHONE = process.env.NEXT_PUBLIC_HOSPITAL_PHONE;
 
 // Per-risk banner styling (icon + circle + ink + card), driven by the risk
 // tokens in globals.css. Low sits inside a plain page card; medium carries the
@@ -113,6 +114,7 @@ export function ResultView({ result, respondent, riskGroups, onNext }: Props) {
       </div>
 
       <div className="mt-auto flex flex-col gap-3 pt-5">
+        {/* Call-hospital button, hidden for now.
         {riskLevel !== "low" &&
           (HOSPITAL_PHONE ? (
             <a
@@ -130,6 +132,7 @@ export function ResultView({ result, respondent, riskGroups, onNext }: Props) {
               {t("result.callHospital")}
             </span>
           ))}
+        */}
         <button
           type="button"
           onClick={onNext}
