@@ -4,8 +4,8 @@ import { ProgressBar } from "./ProgressBar";
 
 type Props = {
   stepLabel: string;
-  step: number;
-  total: number;
+  /** Left out on the steps before the screening proper, which are not counted. */
+  progress?: { step: number; total: number };
   onBack: () => void;
   cta: {
     label: string;
@@ -26,7 +26,7 @@ type Props = {
  * being. `mt-auto` keeps it at the bottom when a step is shorter than the
  * viewport.
  */
-export function StepShell({ stepLabel, step, total, onBack, cta, children }: Props) {
+export function StepShell({ stepLabel, progress, onBack, cta, children }: Props) {
   return (
     <div className="flex min-h-full flex-col">
       <div className="bg-bg3 sticky top-0 z-10 px-4 pt-4 pb-3 shadow-sm">
@@ -40,12 +40,17 @@ export function StepShell({ stepLabel, step, total, onBack, cta, children }: Pro
           </button>
           <div className="flex flex-1 flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-font-cl2 text-xs font-medium">{stepLabel}</span>
-              <span className="text-font-cl1 text-xs font-semibold">
-                {step} / {total}
+              {/* Without the bar under it the label is the whole header, so it gets more room. */}
+              <span className={`text-font-cl2 font-medium ${progress ? "text-xs" : "text-sm"}`}>
+                {stepLabel}
               </span>
+              {progress && (
+                <span className="text-font-cl1 text-xs font-semibold">
+                  {progress.step} / {progress.total}
+                </span>
+              )}
             </div>
-            <ProgressBar current={step} total={total} />
+            {progress && <ProgressBar current={progress.step} total={progress.total} />}
           </div>
         </div>
       </div>

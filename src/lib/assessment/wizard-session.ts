@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { RISK_GROUP_IDS } from "./risk-groups";
 import { respondentSchema } from "@/lib/validation/respondent";
+import { roleSchema, screenerSchema } from "@/lib/validation/screener";
 
 /**
  * Where the wizard parks its state while the page remounts.
@@ -16,10 +17,22 @@ import { respondentSchema } from "@/lib/validation/respondent";
 // v2: respondent gained phone + address, risk group became a list.
 // v3: risk groups renumbered (rg07/rg08 changed meaning), so a v2 snapshot
 // left in an open tab must not be read back.
-const KEY = "huangjao.survey.v3";
+// v4: role + screener phases ahead of the respondent.
+const KEY = "huangjao.survey.v4";
 
 const snapshotSchema = z.object({
-  phase: z.enum(["greeting", "respondent", "riskGroup", "quiz", "submitting", "result"]),
+  phase: z.enum([
+    "greeting",
+    "role",
+    "screener",
+    "respondent",
+    "riskGroup",
+    "quiz",
+    "submitting",
+    "result",
+  ]),
+  role: roleSchema.nullable(),
+  screener: screenerSchema.nullable(),
   respondent: respondentSchema.nullable(),
   riskGroups: z.array(z.enum(RISK_GROUP_IDS)),
   quiz: z.object({

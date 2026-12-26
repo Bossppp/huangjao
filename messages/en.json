@@ -16,10 +16,10 @@
   },
   "assessment": {
     "greeting": {
-      "title": "Welcome, health volunteers and health-centre staff",
+      "title": "Welcome to preliminary TB screening",
       "description": "Use this form to screen people in your area for TB risk. It takes about two minutes per person.",
-      "bullet1": "You fill it in on the person's behalf",
-      "bullet2": "No sign-in — results go straight to the system",
+      "bullet1": "Screen yourself, or fill it in for someone else",
+      "bullet2": "Start right away, no sign-in needed",
       "bullet3": "Screen several people back to back",
       "start": "Start screening"
     },
@@ -42,7 +42,7 @@
       "ageUnit": "yrs",
       "personalSection": "Personal details",
       "addressSection": "Address",
-      "phone": "Mobile number",
+      "phone": "Mobile number (enter - if none)",
       "phonePlaceholder": "08x-xxx-xxxx",
       "houseNo": "House no.",
       "houseNoPlaceholder": "e.g. 12/3",
@@ -66,7 +66,10 @@
         "loading": "Loading areas...",
         "loadFailed": "Couldn't load areas",
         "retry": "Retry"
-      }
+      },
+      "subtitleFamily": "Fill this in for the family member you are screening",
+      "titleSelf": "About you",
+      "subtitleSelf": "Fill in your own details"
     },
     "riskGroups": {
       "step": "Risk group",
@@ -220,6 +223,34 @@
       "page4": {
         "title": "Risk factors"
       }
+    },
+    "role": {
+      "step": "Before screening",
+      "title": "Who are you?",
+      "subtitle": "Choose the one that describes whoever is filling in this form",
+      "options": {
+        "worker": "Health volunteer / doctor",
+        "self": "Screening myself",
+        "family": "Family member"
+      },
+      "hint": {
+        "worker": "Next: enter your name and number once, then screen as many people as you need",
+        "self": "Next: enter your own details",
+        "family": "Next: enter your name and number, then your family member's details"
+      }
+    },
+    "screener": {
+      "step": "Before screening",
+      "title": "About you",
+      "subtitle": "Your own details, not the person being screened",
+      "section": "Filled in by",
+      "firstName": "First name",
+      "firstNamePlaceholder": "Enter first name",
+      "lastName": "Last name",
+      "lastNamePlaceholder": "Enter last name",
+      "phone": "Mobile number",
+      "phonePlaceholder": "08x-xxx-xxxx",
+      "note": "Entered once, used for everyone you screen until you close this page"
     }
   }
 }

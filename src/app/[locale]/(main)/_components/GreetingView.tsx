@@ -3,8 +3,8 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 /**
- * First screen. Addresses the health worker who will do the screening, not
- * the person being screened — that person never touches the phone.
+ * First screen, before anyone says who they are: it has to read right for a
+ * health worker, a relative, or someone screening themselves.
  */
 export function GreetingView({ onStart }: { onStart: () => void }) {
   const t = useTranslations("assessment.greeting");

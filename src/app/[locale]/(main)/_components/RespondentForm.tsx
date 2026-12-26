@@ -8,18 +8,28 @@ import { MaskedInput } from "@/components/shared/masked-input";
 import { Input } from "@/components/shadcn/input";
 import {
   GENDER_CODES,
+  NO_PHONE,
   respondentSchema,
   type Respondent,
   type RespondentDraft,
 } from "@/lib/validation/respondent";
+import type { Role } from "@/lib/validation/screener";
 import { AddressPicker } from "./AddressPicker";
 
 export const RESPONDENT_FORM_ID = "respondent-form";
+
+// The heading speaks to whoever holds the phone, about whoever is being screened.
+const HEADING = {
+  worker: { title: "title", subtitle: "subtitle" },
+  family: { title: "title", subtitle: "subtitleFamily" },
+  self: { title: "titleSelf", subtitle: "subtitleSelf" },
+} as const satisfies Record<Role, { title: string; subtitle: string }>;
 
 const inputClassName =
   "text-font-cl1 placeholder:text-font-cl2 h-auto border-none bg-transparent p-0 text-sm shadow-none focus-visible:ring-0";
 
 type Props = {
+  role: Role;
   /** Comes back filled when the worker steps back from a later step. */
   defaultValues?: Respondent;
   onSubmit: (respondent: Respondent) => void;
@@ -30,7 +40,7 @@ type Props = {
  * Submitted by the StepShell's action button via the form id, so the button
  * can live in the shared chrome.
  */
-export function RespondentForm({ defaultValues, onSubmit }: Props) {
+export function RespondentForm({ role, defaultValues, onSubmit }: Props) {
   const t = useTranslations("assessment.respondent");
   const tGender = useTranslations("assessment.respondent.genderOptions");
   const tValidation = useTranslations("validation");
@@ -56,8 +66,10 @@ export function RespondentForm({ defaultValues, onSubmit }: Props) {
   return (
     <form id={RESPONDENT_FORM_ID} onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <p className="text-font-cl1 text-sm leading-relaxed font-semibold">{t("title")}</p>
-        <p className="text-font-cl2 text-xs">{t("subtitle")}</p>
+        <p className="text-font-cl1 text-sm leading-relaxed font-semibold">
+          {t(HEADING[role].title)}
+        </p>
+        <p className="text-font-cl2 text-xs">{t(HEADING[role].subtitle)}</p>
       </div>
 
       <section className="bg-bg2 flex flex-col gap-4 rounded-xl p-5">
@@ -164,6 +176,7 @@ export function RespondentForm({ defaultValues, onSubmit }: Props) {
               <MaskedInput
                 id="phone"
                 groups={[3, 3, 4]}
+                blank={NO_PHONE}
                 value={field.value ?? ""}
                 onChange={field.onChange}
                 onBlur={field.onBlur}

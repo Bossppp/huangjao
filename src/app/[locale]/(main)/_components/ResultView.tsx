@@ -43,13 +43,15 @@ type Props = {
   result: AssessmentResult;
   respondent: Respondent;
   riskGroups: RiskGroupId[];
-  onNext: () => void;
+  /** Left out when people screen themselves: there is no next person. */
+  onNext?: () => void;
 };
 
 /**
  * The verdict, read out to the person just screened. No way back into the
  * questions from here: the transaction has already gone, so re-answering
- * would only send a duplicate. The one exit is the next person.
+ * would only send a duplicate. The one exit is the next person, for those
+ * screening others.
  */
 export function ResultView({ result, respondent, riskGroups, onNext }: Props) {
   const t = useTranslations("assessment");
@@ -133,13 +135,15 @@ export function ResultView({ result, respondent, riskGroups, onNext }: Props) {
             </span>
           ))}
         */}
-        <button
-          type="button"
-          onClick={onNext}
-          className="bg-btn1 text-btn1-fg active:bg-btn1-hover w-full rounded-xl py-3.5 text-base font-bold transition-all active:scale-[0.98]"
-        >
-          {t("result.nextPerson")}
-        </button>
+        {onNext && (
+          <button
+            type="button"
+            onClick={onNext}
+            className="bg-btn1 text-btn1-fg active:bg-btn1-hover w-full rounded-xl py-3.5 text-base font-bold transition-all active:scale-[0.98]"
+          >
+            {t("result.nextPerson")}
+          </button>
+        )}
       </div>
     </div>
   );
