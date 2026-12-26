@@ -35,30 +35,40 @@ reference for anything that needs restoring.
 
 ## The flow
 
-One page (`src/app/[locale]/(main)/page.tsx`), one wizard, six phases:
+One page (`src/app/[locale]/(main)/page.tsx`), one wizard, eight phases:
 
 ```
-greeting → respondent → riskGroup → quiz (2 pages × 3 questions) → submitting → result
+greeting → role → [screener] → respondent → riskGroup → quiz (2 pages × 3 questions) → submitting → result
 ```
 
-- **greeting** addresses the health worker, not the person being screened.
+- **greeting** is read before anyone says who they are, so it suits a health worker, a
+  relative, or someone screening themselves.
+- **role** asks who is holding the phone (`src/lib/validation/screener.ts`): `worker`
+  (อสม./แพทย์), `self` or `family`.
+- **screener** collects the name, surname and mobile number of whoever fills in for
+  someone else — asked of `worker` and `family` only; `self` skips it. It stays on the
+  device: the transaction has no field for it.
 - **respondent** collects name, gender, age, mobile number and address (house no.,
   หมู่, province → district → sub-district). Age is asked outright, not derived from a
-  birth date.
+  birth date. The mobile number may be `-` when the person has none, and is sent as is.
+  Its heading changes with the role.
 - **riskGroup** is a multi-select (`src/lib/assessment/risk-groups.ts`): eight groups
   `rg01`–`rg08`, numbered as on the paper form, plus `rg00` "none of these", which
   locks out the others and vice versa (disabled, not auto-unticked).
-- **result** has no way back into the questions — the transaction has already gone. Its
-  one exit, "screen the next person", returns to `respondent`, not the greeting.
+- **result** has no way back into the questions — the transaction has already gone. For
+  `worker` and `family` its one exit, "screen the next person", returns to `respondent`
+  with role and screener kept; for `self` there is no exit.
 
 The progress bar counts `respondent` and `riskGroup` as steps 1–2 and the questionnaire
-pages after them (`LEAD_STEPS` in `AssessmentWizard.tsx`).
+pages after them (`LEAD_STEPS` in `AssessmentWizard.tsx`); `role` and `screener` show no
+progress bar.
 
 The wizard mirrors its state to `sessionStorage` (`src/lib/assessment/wizard-session.ts`)
 — not to remember anything, but to survive the remount that a language switch causes
 (the locale is the root URL segment, so `/` → `/isan` rebuilds the whole tree). It is
-tab-scoped, gone when the tab closes, and cleared the moment "screen the next person" is
-tapped. Nothing else is persisted; each person screened is a one-off.
+tab-scoped, gone when the tab closes, and the screened person's details are cleared the
+moment "screen the next person" is tapped (role and screener are kept for the next one).
+Nothing else is persisted; each person screened is a one-off.
 
 ## Address data
 
