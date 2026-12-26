@@ -8,8 +8,10 @@ type Props = {
   groups: number[];
   /** Digits only, no separators — this is what the form stores. */
   value: string;
-  /** Called with digits only, no separators. */
+  /** Called with digits only, no separators, or with `blank` as typed. */
   onChange: (digits: string) => void;
+  /** A non-digit value accepted as-is when it is the whole input, e.g. "-" for "none". */
+  blank?: string;
   onBlur?: () => void;
   placeholder?: string;
   autoComplete?: string;
@@ -42,7 +44,7 @@ function format(digits: string, groups: number[]): string {
  * whole value is reformatted on every keystroke. Acceptable for fields people
  * type straight through; fixing it needs manual caret restoration.
  */
-export function MaskedInput({ id, groups, value, onChange, ...rest }: Props) {
+export function MaskedInput({ id, groups, value, onChange, blank, ...rest }: Props) {
   const maxDigits = groups.reduce((sum, size) => sum + size, 0);
 
   return (
@@ -50,11 +52,18 @@ export function MaskedInput({ id, groups, value, onChange, ...rest }: Props) {
       id={id}
       type="text"
       inputMode="numeric"
-      value={format(value, groups)}
+      value={value === blank ? value : format(value, groups)}
       // Capped here rather than with `maxLength`, which would count the dashes
       // too. Stripping on the way in also covers paste and autofill, not just
       // typing — there is no input path that can exceed the digit count.
-      onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, maxDigits))}
+      onChange={(e) => {
+        const raw = e.target.value;
+        onChange(
+          blank !== undefined && raw.trim() === blank
+            ? blank
+            : raw.replace(/\D/g, "").slice(0, maxDigits),
+        );
+      }}
       {...rest}
     />
   );

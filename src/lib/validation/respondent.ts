@@ -2,7 +2,10 @@ import { z } from "zod";
 
 export const GENDER_CODES = ["male", "female", "other"] as const;
 
-const mobileRegex = /^0\d{9}$/;
+export const mobileRegex = /^0\d{9}$/;
+
+/** What the worker types when the person being screened has no phone. */
+export const NO_PHONE = "-";
 
 const areaId = (message: string) =>
   z
@@ -25,7 +28,9 @@ export const respondentSchema = z.object({
     .int("ageInvalid")
     .min(0, "ageInvalid")
     .max(120, "ageInvalid"),
-  phone: z.string({ error: "phoneInvalid" }).regex(mobileRegex, "phoneInvalid"),
+  phone: z
+    .string({ error: "phoneInvalid" })
+    .refine((v) => v === NO_PHONE || mobileRegex.test(v), "phoneInvalid"),
   houseNo: z.string({ error: "houseNoRequired" }).trim().min(1, "houseNoRequired"),
   // Optional: town addresses have no หมู่.
   moo: z.string().trim().optional(),
