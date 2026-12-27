@@ -1,13 +1,12 @@
-import { Check, Stethoscope, UserRound, Users } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { ROLES, type Role } from "@/lib/validation/screener";
 
-// Stand-ins until the cartoons arrive: public/roles/health-worker.png,
-// self.png and family.png, square, shown at about 100px.
-const ICONS: Record<Role, typeof Users> = {
-  worker: Stethoscope,
-  self: UserRound,
-  family: Users,
+const IMAGES: Record<Role, string> = {
+  worker: "/roles/health-worker.png",
+  self: "/roles/self.png",
+  family: "/roles/family.png",
 };
 
 type Props = {
@@ -28,7 +27,6 @@ export function RoleView({ selected, onChange }: Props) {
 
       <div role="group" aria-label={t("title")} className="grid grid-cols-3 gap-2">
         {ROLES.map((role) => {
-          const Icon = ICONS[role];
           const isSelected = selected === role;
           return (
             <button
@@ -40,8 +38,14 @@ export function RoleView({ selected, onChange }: Props) {
                 isSelected ? "border-btn1 bg-btn1/10" : "bg-bg4 border-gray-200"
               }`}
             >
-              <span className="bg-bg2 flex aspect-square w-full items-center justify-center rounded-lg">
-                <Icon className="text-btn1 size-10" strokeWidth={1.5} />
+              <span className="relative aspect-square w-full overflow-hidden rounded-lg">
+                <Image
+                  src={IMAGES[role]}
+                  alt=""
+                  fill
+                  sizes="120px"
+                  className="scale-110 object-cover"
+                />
               </span>
               <span className="text-font-cl1 min-h-9 text-center text-xs leading-snug font-semibold">
                 {t(`options.${role}`)}
