@@ -244,13 +244,13 @@
       "title": "About you",
       "subtitle": "Your own details, not the person being screened",
       "section": "Filled in by",
+      "recent": "Recent",
       "firstName": "First name",
       "firstNamePlaceholder": "Enter first name",
       "lastName": "Last name",
       "lastNamePlaceholder": "Enter last name",
       "phone": "Mobile number",
-      "phonePlaceholder": "08x-xxx-xxxx",
-      "note": "Entered once, used for everyone you screen until you close this page"
+      "phonePlaceholder": "08x-xxx-xxxx"
     }
   }
 }

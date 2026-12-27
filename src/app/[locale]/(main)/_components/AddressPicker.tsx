@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { loadThaiAddress } from "@/lib/address";
-import { readRecentAreas } from "@/lib/address/recent";
+import { readRecent } from "@/lib/recent";
 import { AreaSelect } from "./AreaSelect";
 
 type Ids = {
@@ -29,7 +29,7 @@ export function AddressPicker({ provinceId, districtId, subDistrictId, onChange,
   const locale = useLocale();
   // Read once per mount: the list only changes when a screening is submitted,
   // and the form is remounted for the next person anyway.
-  const [recent] = useState(readRecentAreas);
+  const [recent] = useState(readRecent);
 
   const address = useQuery({
     queryKey: ["thai-address"],

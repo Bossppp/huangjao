@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import type { ClientPage } from "@/lib/assessment/config";
 import { computeVerdict } from "@/lib/assessment/engine";
 import type { RiskGroupId } from "@/lib/assessment/risk-groups";
-import { rememberAreas } from "@/lib/address/recent";
 import {
   clearWizardSession,
   readWizardSession,
@@ -15,6 +14,7 @@ import {
 } from "@/lib/assessment/wizard-session";
 import { useSubmitAssessment } from "@/lib/api/hooks/assessment";
 import type { AssessmentResult } from "@/lib/api/types";
+import { rememberAreas, rememberScreener } from "@/lib/recent";
 import type { Respondent } from "@/lib/validation/respondent";
 import type { Role, Screener } from "@/lib/validation/screener";
 import { GreetingView } from "./GreetingView";
@@ -160,12 +160,13 @@ export function AssessmentWizard({ pages }: Props) {
       const answers = toAnswerList(quiz.answers);
       setResult(await submitMutation.mutateAsync({ respondent, riskGroups, answers }));
       // Only once the screening has gone through, so an abandoned form does
-      // not push its areas to the top of the next worker's shortlist.
+      // not push its areas or screener to the top of the next shortlist.
       rememberAreas({
         province: respondent.provinceId,
         district: respondent.districtId,
         subDistrict: respondent.subDistrictId,
       });
+      if (screener) rememberScreener(screener);
       setPhase("result");
     } catch {
       toast.error(t("wizard.incomplete"));

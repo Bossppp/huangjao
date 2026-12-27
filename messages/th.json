@@ -244,13 +244,13 @@
       "title": "ข้อมูลผู้กรอกแทน",
       "subtitle": "ข้อมูลของคุณ ไม่ใช่ของผู้รับการคัดกรอง",
       "section": "ผู้กรอกแทน",
+      "recent": "เลือกล่าสุด",
       "firstName": "ชื่อ",
       "firstNamePlaceholder": "กรอกชื่อ",
       "lastName": "นามสกุล",
       "lastNamePlaceholder": "กรอกนามสกุล",
       "phone": "เบอร์โทรศัพท์",
-      "phonePlaceholder": "08x-xxx-xxxx",
-      "note": "กรอกครั้งเดียว ใช้ต่อได้กับทุกคนที่คัดกรองในรอบนี้ จนกว่าจะปิดหน้านี้"
+      "phonePlaceholder": "08x-xxx-xxxx"
     }
   }
 }
