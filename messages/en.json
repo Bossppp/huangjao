@@ -229,7 +229,7 @@
       "title": "Who are you?",
       "subtitle": "Choose the one that describes whoever is filling in this form",
       "options": {
-        "worker": "Health volunteer / doctor",
+        "worker": "Health volunteer / healthcare worker",
         "self": "Screening myself",
         "family": "Family member"
       },
